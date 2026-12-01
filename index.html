@@ -1,159 +1,956 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人与小组作品主页</title>
-    <style>
-        :root {
-            --primary-color: #3498db;
-            --secondary-color: #2c3e50;
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --text-color: #333333;
-        }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-        }
-        header {
-            background: linear-gradient(135deg, #2c3e50, #3498db);
-            color: white;
-            text-align: center;
-            padding: 60px 20px;
-        }
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-        header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-        .container {
-            max-width: 1000px;
-            margin: -30px auto 40px auto;
-            padding: 0 20px;
-        }
-        .section-card {
-            background: var(--card-bg);
-            border-radius: 10px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-        .section-card h2 {
-            color: var(--secondary-color);
-            margin-bottom: 20px;
-            font-size: 1.5rem;
-            border-left: 4px solid var(--primary-color);
-            padding-left: 10px;
-        }
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-        .project-item {
-            background: #f9fafc;
-            border: 1px solid #e1e8ed;
-            border-radius: 8px;
-            padding: 20px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .project-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-        }
-        .project-item h3 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
-        .project-item p {
-            font-size: 0.95rem;
-            color: #666;
-            margin-bottom: 15px;
-        }
-        .btn {
-            display: inline-block;
-            background: var(--primary-color);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-        .btn:hover {
-            background: #2980b9;
-        }
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #7f8c8d;
-            font-size: 0.9rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 组 · 工程作品集 | 代码度量 × 算术大冒险</title>
+<script>document.documentElement.className += " js";</script>
+<meta name="description" content="现代软件工程课程设计第 7 组作品主页：CodeLens 多语言代码度量系统与算术大冒险网页游戏。">
+<meta name="theme-color" content="#141233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F46E5'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E07%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0F1533;
+  --ink-2:#4B5279;
+  --ink-3:#7C84A8;
+  --bg:#F6F7FC;
+  --card:#FFFFFF;
+  --line:#E7E9F4;
+  --indigo:#4F46E5;
+  --violet:#8B5CF6;
+  --orange:#FF8A3D;
+  --teal:#14B8A6;
+  --shadow:0 24px 60px -34px rgba(28,25,80,.45);
+  --radius:22px;
+  --maxw:1160px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- 顶部导航 ---------- */
+.nav{
+  position:sticky;top:14px;z-index:60;
+  width:min(var(--maxw),calc(100% - 32px));margin:14px auto 0;
+  display:flex;align-items:center;gap:18px;
+  padding:10px 12px 10px 18px;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:999px;
+  box-shadow:0 18px 40px -26px rgba(20,18,60,.55);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+.brand .mark{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#6366F1,#8B5CF6);color:#fff;
+  font-family:Consolas,"Segoe UI",monospace;font-weight:700;font-size:13px;
+  box-shadow:0 8px 16px -8px rgba(99,102,241,.9);
+}
+.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:.6px}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{
+  padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--ink-2);
+  transition:background .18s,color .18s;
+}
+.nav-links a:hover{background:#EEF0FA;color:var(--indigo)}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;border-radius:999px;font-size:13px;font-weight:800;
+  background:var(--ink);color:#fff;transition:transform .18s,box-shadow .18s;
+  box-shadow:0 10px 20px -12px rgba(15,21,51,.8);
+}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 16px 26px -14px rgba(15,21,51,.8)}
+.nav-toggle{display:none;margin-left:auto;border:none;background:#EEF0FA;border-radius:12px;width:38px;height:38px;font-size:16px}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  margin-top:-62px;padding:140px 0 110px;
+  background:linear-gradient(135deg,#12102E 0%,#201A57 46%,#3A2E9C 100%);
+  color:#fff;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(80% 70% at 50% 20%,#000 30%,transparent 78%);
+}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.orb.a{width:460px;height:460px;left:-120px;top:40px;background:#6D5BFF}
+.orb.b{width:380px;height:380px;right:-80px;top:-60px;background:#22D3EE;opacity:.35}
+.orb.c{width:320px;height:320px;right:22%;bottom:-140px;background:#FF8A3D;opacity:.3}
+.hero-inner{
+  position:relative;z-index:2;width:min(var(--maxw),calc(100% - 40px));margin:0 auto;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.6px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#DDE1FF;
+}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#5EEAD4;display:inline-block;box-shadow:0 0 0 4px rgba(94,234,212,.18)}
+.hero h1{
+  font-size:clamp(27px,3.4vw,46px);line-height:1.28;font-weight:900;letter-spacing:.5px;
+  margin:20px 0 16px;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#FFD166,#FF8A3D 45%,#FF6B9A);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lead{font-size:15.5px;color:#C7CCF5;max-width:520px;line-height:1.9}
+.hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:14px;font-size:14px;font-weight:800;
+  transition:transform .18s,box-shadow .18s,background .18s;
+  border:1px solid transparent;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-light{background:#fff;color:var(--ink);box-shadow:0 18px 30px -20px rgba(0,0,0,.9)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.btn-ghost:hover{background:rgba(255,255,255,.18)}
+.btn-indigo{background:var(--indigo);color:#fff;box-shadow:0 16px 28px -18px rgba(79,70,229,.95)}
+.btn-line{background:#fff;color:var(--ink);border-color:var(--line)}
+.hero-meta{display:flex;gap:18px;margin-top:30px;flex-wrap:wrap;font-size:12.5px;color:#A8AFE0;font-weight:700}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+
+/* 浏览器样机 */
+.mockup{position:relative}
+.browser{
+  position:relative;border-radius:18px;overflow:hidden;
+  background:#0B0A22;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 40px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05);
+  transform:rotate(-1.6deg);
+  transition:transform .4s;
+}
+.mockup:hover .browser{transform:rotate(0deg) translateY(-4px)}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#161238}
+.browser-bar i{width:9px;height:9px;border-radius:50%;background:#FF5F57;display:block}
+.browser-bar i:nth-child(2){background:#FEBC2E}
+.browser-bar i:nth-child(3){background:#28C840}
+.browser-bar span{
+  margin-left:10px;font-size:10.5px;color:#8B90C4;font-family:Consolas,monospace;
+  background:#0E0B26;padding:3px 10px;border-radius:6px;
+}
+.browser img{width:100%;height:auto}
+.float-badge{
+  position:absolute;z-index:3;background:#fff;color:var(--ink);border-radius:14px;
+  padding:10px 14px;font-size:12px;font-weight:800;line-height:1.3;
+  box-shadow:0 20px 40px -22px rgba(0,0,0,.75);
+  display:flex;align-items:center;gap:8px;
+}
+.float-badge b{font-size:15px}
+.float-badge.one{left:-18px;bottom:64px;animation:bob 5s ease-in-out infinite}
+.float-badge.two{right:-10px;top:-18px;animation:bob 6s ease-in-out infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* ---------- 通用区块 ---------- */
+.wrap{width:min(var(--maxw),calc(100% - 40px));margin:0 auto}
+section{padding:96px 0}
+.sec-head{max-width:720px;margin-bottom:44px}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:900;
+  letter-spacing:1.6px;color:var(--indigo);text-transform:uppercase;
+}
+.sec-tag::before{content:"";width:22px;height:2px;background:var(--indigo);border-radius:2px}
+.sec-head h2{font-size:clamp(24px,3vw,34px);font-weight:900;letter-spacing:.4px;margin:12px 0 10px}
+.sec-head p{color:var(--ink-2);font-size:14.5px}
+
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.3,1),transform .7s cubic-bezier(.2,.8,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- 数据条 ---------- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-top:-56px;position:relative;z-index:5;
+  box-shadow:var(--shadow);
+}
+.stat{background:#fff;padding:26px 24px;text-align:left}
+.stat b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(120deg,#4F46E5,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12.5px;color:var(--ink-2);font-weight:700}
+.stat small{display:block;font-size:11px;color:var(--ink-3);margin-top:4px}
+
+/* ---------- 项目 ---------- */
+.project{
+  display:grid;grid-template-columns:1.02fr .98fr;gap:40px;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:28px;padding:34px;
+  box-shadow:var(--shadow);margin-bottom:34px;
+}
+.project.flip{grid-template-columns:.98fr 1.02fr}
+.project.flip .project-media{order:2}
+.project-body .kicker{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:900;letter-spacing:1.2px;color:var(--ink-3)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--indigo)}
+.dot.orange{background:var(--orange)}
+.dot.violet{background:var(--violet)}
+.project h3{font-size:clamp(22px,2.4vw,28px);font-weight:900;margin:12px 0 6px;letter-spacing:.3px}
+.project .sub{color:var(--ink-3);font-size:13px;font-weight:700;margin-bottom:14px}
+.project p{color:var(--ink-2);font-size:14px;line-height:1.9}
+.feature-list{list-style:none;margin:18px 0 0;display:grid;gap:9px}
+.feature-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+.feature-list li i{
+  width:18px;height:18px;margin-top:4px;border-radius:6px;display:grid;place-items:center;
+  background:#EEF0FF;color:var(--indigo);font-size:10px;font-style:normal;font-weight:900;
+}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.chip{
+  font-size:11.5px;font-weight:800;color:var(--ink-2);background:#F1F3FB;
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+}
+.chip.solid{background:var(--indigo);color:#fff;border-color:transparent}
+.project-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.project-media{position:relative}
+.shot{
+  border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 26px 50px -30px rgba(24,22,70,.6);cursor:zoom-in;
+  background:#fff;
+}
+.shot img{transition:transform .5s ease}
+.shot:hover img{transform:scale(1.03)}
+.shot::after{
+  content:"点击放大";position:absolute;right:12px;bottom:12px;
+  background:rgba(15,21,51,.78);color:#fff;font-size:10.5px;font-weight:800;
+  padding:5px 10px;border-radius:999px;opacity:0;transition:opacity .2s;
+}
+.shot:hover::after{opacity:1}
+
+/* ---------- 成员 ---------- */
+.members{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.member{
+  background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.member::after{
+  content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+  right:-70px;top:-70px;background:linear-gradient(140deg,#EEF0FF,#F8EEFF);opacity:.9;
+}
+.member-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.avatar{
+  width:64px;height:64px;border-radius:22px;display:grid;place-items:center;font-size:34px;
+  background:linear-gradient(150deg,#FFF1D6,#FFE3EE);border:2px solid #fff;
+  box-shadow:0 14px 26px -16px rgba(24,22,70,.5);flex:none;
+}
+.member h3{font-size:20px;font-weight:900;letter-spacing:.3px}
+.member .sid{font-family:Consolas,monospace;font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px}
+.member .role{
+  position:relative;z-index:1;display:inline-flex;margin-top:16px;
+  font-size:12px;font-weight:900;color:var(--indigo);background:#EEF0FF;
+  border-radius:999px;padding:6px 13px;
+}
+.member ul{list-style:none;margin:16px 0 0;display:grid;gap:8px;position:relative;z-index:1}
+.member li{display:grid;grid-template-columns:auto 1fr;gap:9px;font-size:13px;color:var(--ink-2);line-height:1.7}
+.member li::before{content:"▹";color:var(--violet);font-weight:900}
+.member .quote{
+  position:relative;z-index:1;margin-top:18px;padding:12px 14px;border-radius:14px;
+  background:#FAFBFF;border:1px dashed var(--line);font-size:12.5px;color:var(--ink-2);font-weight:700;
+}
+
+/* ---------- 分工表 ---------- */
+.table-card{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{
+  text-align:left;padding:16px 22px;background:#FAFBFF;color:var(--ink-3);
+  font-size:11.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;
+  border-bottom:1px solid var(--line);
+}
+tbody td{padding:16px 22px;border-bottom:1px solid #F1F3FA;vertical-align:top;color:var(--ink-2);line-height:1.75}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FCFCFF}
+td.mod{font-weight:900;color:var(--ink)}
+.owner{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.owner .pill{border-radius:999px;padding:3px 10px;font-size:11.5px}
+.pill-x{background:#EEF0FF;color:var(--indigo)}
+.pill-l{background:#E9FBF6;color:#0E8F72}
+.collab{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;
+}
+.collab .box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.collab h4{font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.collab p{font-size:12.8px;color:var(--ink-2);line-height:1.8}
+
+/* ---------- 技术栈 ---------- */
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tech{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.tech h4{font-size:13.5px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tech h4 span{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#EEF0FF;font-size:13px}
+.tech .chips{margin-top:0}
+
+/* ---------- 时间线 ---------- */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{
+  content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(#C7CBFF,#EAE7FF);
+}
+.tl-item{position:relative;padding:0 0 26px 0}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-26px;top:7px;width:14px;height:14px;border-radius:50%;
+  background:#fff;border:3px solid var(--indigo);box-shadow:0 0 0 4px #F1F2FE;
+}
+.tl-item.done::before{background:var(--indigo)}
+.tl-date{font-family:Consolas,monospace;font-size:11.5px;font-weight:800;color:var(--indigo);letter-spacing:.6px}
+.tl-item h4{font-size:15px;font-weight:900;margin:4px 0 4px}
+.tl-item p{font-size:13px;color:var(--ink-2);line-height:1.8;max-width:640px}
+
+/* ---------- 截图墙 ---------- */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g-item{
+  position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+  cursor:zoom-in;background:#fff;box-shadow:0 16px 30px -24px rgba(24,22,70,.6);
+}
+.g-item img{width:100%;height:150px;object-fit:cover;object-position:top center;transition:transform .45s}
+.g-item:hover img{transform:scale(1.06)}
+.g-item span{
+  position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;
+  font-size:11px;font-weight:800;color:#fff;
+  background:linear-gradient(transparent,rgba(10,10,30,.82));
+}
+
+/* ---------- 页脚 ---------- */
+footer{
+  margin-top:40px;background:#0E1030;color:#B9BFE8;padding:56px 0 30px;
+}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px}
+footer h4{color:#fff;font-size:14px;font-weight:900;margin-bottom:12px;letter-spacing:.4px}
+footer p,footer a{font-size:12.5px;line-height:2;color:#9AA1D0}
+footer a:hover{color:#fff}
+.foot-bottom{
+  margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#7B82B4;
+}
+.to-top{
+  position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:14px;border:none;
+  background:var(--ink);color:#fff;font-size:16px;display:grid;place-items:center;
+  box-shadow:0 16px 30px -16px rgba(15,21,51,.9);opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{transform:translateY(-3px)}
+
+/* ---------- 灯箱 ---------- */
+.lightbox{
+  position:fixed;inset:0;z-index:100;background:rgba(9,10,26,.92);
+  display:none;align-items:center;justify-content:center;padding:30px;
+}
+.lightbox.show{display:flex}
+.lightbox img{max-width:min(1200px,92vw);max-height:82vh;border-radius:14px;box-shadow:0 40px 80px -30px #000}
+.lb-btn{
+  position:absolute;border:none;background:rgba(255,255,255,.12);color:#fff;
+  width:46px;height:46px;border-radius:50%;font-size:20px;display:grid;place-items:center;
+  transition:background .2s;
+}
+.lb-btn:hover{background:rgba(255,255,255,.24)}
+.lb-close{top:22px;right:22px}
+.lb-prev{left:22px;top:50%;transform:translateY(-50%)}
+.lb-next{right:22px;top:50%;transform:translateY(-50%)}
+.lb-cap{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#D6DAF5;font-size:13px;font-weight:700}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;gap:36px}
+  .project,.project.flip{grid-template-columns:1fr;gap:26px}
+  .project.flip .project-media{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tech-grid{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:repeat(3,1fr)}
+  .members{grid-template-columns:1fr}
+  .collab{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .nav{padding:8px 10px}
+  .nav-links{display:none;position:absolute;top:56px;left:0;right:0;background:#fff;
+    border-radius:18px;padding:10px;flex-direction:column;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 14px}
+  .nav-toggle{display:grid;place-items:center}
+  .nav-cta{display:none}
+  .hero{padding:120px 0 90px}
+  .stats{margin-top:-40px;grid-template-columns:1fr 1fr}
+  .stat{padding:20px 16px}
+  section{padding:70px 0}
+  .project{padding:22px}
+  .gallery{grid-template-columns:1fr 1fr}
+  .g-item img{height:120px}
+  table{font-size:12px}
+  thead th,tbody td{padding:12px 14px}
+  .foot-grid{grid-template-columns:1fr}
+  .float-badge{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition-duration:.001ms !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 
-    <header>
-        <h1>欢迎来到我的个人作品主页</h1>
-        <p>软件工程实践与期末大作业展示空间</p>
-    </header>
+<nav class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="mark">07</span>
+    <span>第 7 组<small>现代软件工程 · 期末作品集</small></span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#projects">项目成果</a>
+    <a href="#members">小组成员</a>
+    <a href="#division">分工协作</a>
+    <a href="#tech">技术栈</a>
+    <a href="#process">工程过程</a>
+    <a href="#gallery">界面一览</a>
+  </div>
+  <a class="nav-cta" href="https://github.com/7qiqia77q567/group-hpmepage" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+  <button class="nav-toggle" id="navToggle" aria-label="展开导航">☰</button>
+</nav>
 
-    <div class="container">
-        <!-- 个人简介 -->
-        <div class="section-card">
-            <h2>个人与小组简介</h2>
-            <p>你好！这里是我的个人主页。本次展示整合了我在软件工程课程中完成的前期核心作业，包括前端交互式算术闯关游戏以及基于桌面端的代码统计分析系统。</p>
-        </div>
+<header class="hero" id="top">
+  <span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow"><i></i>现代软件工程课程设计 · 第 7 组 · 2026</span>
+      <h1>两件能演示、能复现、<br>能评审的<em>课程作品</em></h1>
+      <p class="lead">
+        一件是桌面端的「CodeLens 多语言代码度量系统」，一件是网页端的「算术大冒险」。
+        我们从需求建模一路做到词法分析、界面重做、自动化测试与在线发布——
+        这份主页记录的是完整的工程过程，而不只是两张效果图。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="Arithmetic_problem.html" target="_blank" rel="noopener">▶ 立即体验「算术大冒险」</a>
+        <a class="btn btn-ghost" href="code_statistic.py" target="_blank" rel="noopener">查看代码度量源码</a>
+      </div>
+      <div class="hero-meta">
+        <span>👥 2 名成员</span>
+        <span>🧩 3 件作品</span>
+        <span>🧪 78 项断言 + 18 份语料</span>
+        <span>📄 中期 → 期末持续迭代</span>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="float-badge one">🎯 <b>99.9998%</b><span>词法对拍一致率</span></div>
+      <div class="float-badge two">🧪 <b>78</b><span>项逻辑断言</span></div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span>arithmetic-adventure.local</span></div>
+        <img src="assets/game-home.jpg" alt="算术大冒险 学生首页截图">
+      </div>
+    </div>
+  </div>
+</header>
 
-        <!-- 作业展示区 -->
-        <div class="section-card">
-            <h2>课程作业成果展示</h2>
-            <div class="project-grid">
-                <!-- 作业 1：网页游戏 -->
-                <div class="project-item">
-                    <h3>🎮 小学生趣味算术答题网页游戏</h3>
-                    <p>采用 HTML5/CSS3/JavaScript 开发的交互式闯关答题游戏。包含关卡难度选择、实时倒计时、金币奖励与错题重练功能。</p>
-                    <a href="Arithmetic_problem.html" class="btn" target="_blank">体验在线游戏</a>
-                </div>
-
-             <!-- 作业 2：Python 桌面软件 -->
-<div class="project-item">
-    <h3>📊 代码统计与可视化分析系统</h3>
-    <p>基于 Python 与 PyQt6 开发的桌面端软件。支持多语言递归解析、压缩包自动解压、多维统计表格及现代环形占比图渲染。</p>
-    
-    <!-- 链接改为你刚才在 GitHub Releases 里复制的 .exe 下载直链 -->
-    <a href="https://github.com/7qiqia77q567/group-hpempage/releases/download/v1.0/code_statistic.exe" class="btn" target="_blank">📥 下载并运行软件 (.exe)</a>
-    
-    <!-- 顺便保留一个查看源码的链接（可选） -->
-    <a href="code_statistic.py" class="btn" style="background-color: #7f8c8d; margin-left: 5px;" target="_blank">📄 查看源码</a>
+<div class="wrap">
+  <div class="stats reveal">
+    <div class="stat"><b data-count="15">15</b><span>种编程语言</span><small>CodeLens 词法支持</small></div>
+    <div class="stat"><b data-count="78">78</b><span>项自动化断言</span><small>核心逻辑单元测试</small></div>
+    <div class="stat"><b data-count="20">20</b><span>个闯关关卡</span><small>7 档难度阶梯</small></div>
+    <div class="stat"><b data-count="3" data-suffix=" 件">3 件</b><span>件完整作品</span><small>桌面 · 网页 · 主页</small></div>
+  </div>
 </div>
-            </div>
-        </div>
 
-        <!-- 技能栈 -->
-        <div class="section-card">
-            <h2>技术栈与工具</h2>
-            <p><strong>编程语言：</strong> Python, C++, Java, JavaScript</p>
-            <p><strong>开发工具：</strong> Visual Studio, VS Code, Git / GitHub</p>
-            <p><strong>文档与建模：</strong> LaTeX, UML 统一建模语言</p>
-        </div>
+<!-- 项目 -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Projects</span>
+      <h2>项目成果</h2>
+      <p>两件作品都在期末完成了一次“重写级”迭代：统计口径从逐行猜测换成词法状态机，游戏从三档难度换成双模式 + 家长体系。</p>
     </div>
 
-    <footer>
-        <p>&copy; 2026 个人项目主页 | Hosted on GitHub Pages</p>
-    </footer>
+    <article class="project reveal" id="p-code">
+      <div class="project-media">
+        <div class="shot" data-shot="code-overview" data-cap="CodeLens 概览：指标卡 + 语言明细 + 环形占比（浅色主题）">
+          <img src="assets/code-overview.jpg" alt="CodeLens 概览界面">
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="kicker"><span class="dot"></span>DESKTOP · PYTHON / PYQT6</div>
+        <h3>CodeLens · 多语言代码度量系统</h3>
+        <div class="sub">桌面端 · 2.0 版（期末）· 3,112 行 Python</div>
+        <p>
+          选择源码文件夹或导入 <code>.zip</code>，系统逐字符做词法扫描，
+          严格区分空行、注释行、代码行与「代码 + 行尾注释」的混合行，
+          再把结果汇总成 13 列明细表、三种占比视图与一份健康度评分。
+        </p>
+        <ul class="feature-list">
+          <li><i>✓</i><span><b>词法状态机</b>：字符串内部的 <code>//</code> <code>#</code> 不再被误判为注释，Python 文档字符串按注释统计</span></li>
+          <li><i>✓</i><span><b>15 种语言</b>：C / C++ / C# / Java / Python / JS / TS / Go / Rust / Kotlin / Swift / PHP / Ruby / Shell / Lua</span></li>
+          <li><i>✓</i><span><b>函数识别</b>：括号配平 + 函数体判定，排除 if / for / 调用 / lambda / 匿名类 / 宏</span></li>
+          <li><i>✓</i><span><b>可视化</b>：环形图 / 100% 条形 / 排行榜三视图，深色主题与 CSV、Markdown 导出</span></li>
+        </ul>
+        <div class="chips">
+          <span class="chip">Python 3.9</span><span class="chip">PyQt6</span><span class="chip">PyInstaller</span><span class="chip solid">2.0</span>
+        </div>
+        <div class="project-actions">
+          <a class="btn btn-indigo" href="https://github.com/7qiqia77q567/group-hpmepage/blob/main/code_statistic.py" target="_blank" rel="noopener">查看源码</a>
+          <a class="btn btn-line" href="#gallery">界面截图</a>
+        </div>
+      </div>
+    </article>
 
+    <article class="project flip reveal" id="p-game">
+      <div class="project-media">
+        <div class="shot" data-shot="game-levels" data-cap="算术大冒险 · 闯关地图：20 关、星星与解锁状态">
+          <img src="assets/game-levels.jpg" alt="算术大冒险 闯关地图">
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="kicker"><span class="dot orange"></span>WEB · HTML / CSS / JAVASCRIPT</div>
+        <h3>算术大冒险 · 闯关与每日挑战</h3>
+        <div class="sub">网页端 · 单文件零依赖 · 学生 / 家长双角色</div>
+        <p>
+          面向小学生的 100 以内四则运算练习：20 个关卡的闯关模式 + 每天 20 题的日常模式，
+          难度只看题目的复杂程度（数字个数、运算符、括号），与题量无关。
+          家长可以自定义奖励，孩子用金币兑换、家长在后台点「已兑现」。
+        </p>
+        <ul class="feature-list">
+          <li><i>✓</i><span><b>题目可验证</b>：表达式树生成 + 按运算优先级渲染，每个中间结果都被约束在 0~100 且除法整除</span></li>
+          <li><i>✓</i><span><b>双模式</b>：闯关每关 10 题、一次性 20 金币；日常 20 题、难度随已通关数提升</span></li>
+          <li><i>✓</i><span><b>家长中心</b>：学习概览、兑换记录、奖励增删改（图标 / 名称 / 价格 / 说明）</span></li>
+          <li><i>✓</i><span><b>离线可用</b>：不依赖任何 CDN 与在线字体，双击即可游玩，手机端同样适配</span></li>
+        </ul>
+        <div class="chips">
+          <span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">Vanilla JS</span><span class="chip">localStorage</span><span class="chip solid">v2</span>
+        </div>
+        <div class="project-actions">
+          <a class="btn btn-indigo" href="Arithmetic_problem.html" target="_blank" rel="noopener">▶ 在线体验</a>
+          <a class="btn btn-line" href="https://github.com/7qiqia77q567/group-hpmepage/blob/main/Arithmetic_problem.html" target="_blank" rel="noopener">查看源码</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project reveal" id="p-site">
+      <div class="project-media">
+        <div class="shot" data-shot="game-parent" data-cap="算术大冒险 · 家长中心：学习概览与兑换管理">
+          <img src="assets/game-parent.jpg" alt="家长中心界面">
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="kicker"><span class="dot violet"></span>THIS SITE · GITHUB PAGES</div>
+        <h3>小组主页 · 作品与过程展示</h3>
+        <div class="sub">本站 · 单文件 HTML + 无框架交互</div>
+        <p>
+          这一页本身就是第三件作品：信息架构、文案、截图与交互都由我们自己完成，
+          通过 GitHub Pages 发布，方便老师在课堂上直接打开、点开游戏、翻看截图。
+        </p>
+        <ul class="feature-list">
+          <li><i>✓</i><span><b>无依赖</b>：不引入任何前端框架与 CDN，加载快、离线也能看</span></li>
+          <li><i>✓</i><span><b>可读性</b>：滚动入场、数字滚动、截图画廊灯箱（支持键盘 ← → Esc）</span></li>
+          <li><i>✓</i><span><b>移动端</b>：390px 宽度下重新排布，导航折叠成抽屉</span></li>
+        </ul>
+        <div class="chips">
+          <span class="chip">Semantic HTML</span><span class="chip">CSS Grid</span><span class="chip">IntersectionObserver</span><span class="chip">GitHub Pages</span>
+        </div>
+        <div class="project-actions">
+          <a class="btn btn-indigo" href="https://github.com/7qiqia77q567/group-hpmepage" target="_blank" rel="noopener">查看仓库</a>
+          <a class="btn btn-line" href="#gallery">界面一览</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 成员 -->
+<section id="members" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Team</span>
+      <h2>小组成员</h2>
+      <p>两个人，一条主线：把课堂上的建模方法落到能运行、能被检查的代码上。</p>
+    </div>
+    <div class="members">
+      <div class="member reveal">
+        <div class="member-top">
+          <div class="avatar">🐼</div>
+          <div>
+            <h3>熊泰彧</h3>
+            <div class="sid">2024141460284</div>
+          </div>
+        </div>
+        <span class="role">桌面端 & 前端开发</span>
+        <ul>
+          <li>CodeLens 整体架构：目录 / ZIP / 拖拽导入、后台扫描线程、PyQt6 界面与主题</li>
+          <li>算术大冒险：难度阶梯、表达式树生成、答题判分与结算流程、童真风格前端</li>
+          <li>小组主页前端实现与截图整理</li>
+        </ul>
+        <div class="chips" style="margin-top:16px">
+          <span class="chip">Python / PyQt6</span><span class="chip">C++</span><span class="chip">HTML / CSS / JS</span>
+        </div>
+        <div class="quote">“先把东西做对，再把它做得好看一点。”</div>
+      </div>
+      <div class="member reveal">
+        <div class="member-top">
+          <div class="avatar" style="background:linear-gradient(150deg,#E8F7FF,#E4DBFF)">🦊</div>
+          <div>
+            <h3>李燃</h3>
+            <div class="sid">2024141460303</div>
+          </div>
+        </div>
+        <span class="role">统计口径 & 发布运维</span>
+        <ul>
+          <li>CodeLens：多语言词法规则、行分类与函数识别的口径设计、指标与健康度评分</li>
+          <li>算术大冒险：一次性关卡奖励、每日奖励与连续打卡、家长奖励目录</li>
+          <li>GitHub Pages 与 Releases 发布、仓库维护与版本说明</li>
+        </ul>
+        <div class="chips" style="margin-top:16px">
+          <span class="chip">算法与数据结构</span><span class="chip">数据分析</span><span class="chip">Git / GitHub</span>
+        </div>
+        <div class="quote">“数据要经得起对拍，页面要经得起提问。”</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 分工 -->
+<section id="division">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Division of work</span>
+      <h2>分工与协作</h2>
+      <p>按“模块 + 交付物”切分责任：每项功能都有明确的责任人，交叉部分互相评审。</p>
+    </div>
+    <div class="table-card reveal">
+      <table>
+        <thead>
+          <tr><th style="width:20%">模块</th><th>主要工作与交付物</th><th style="width:16%">责任人</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mod">代码度量 · 架构与导入</td>
+            <td>目录 / ZIP / 拖拽三种导入方式、后台扫描线程与进度取消、PyQt6 主界面、深色主题与导出</td>
+            <td><span class="owner"><span class="pill pill-x">熊泰彧</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">代码度量 · 统计口径</td>
+            <td>15 种语言的注释与字符串规则、行分类（空行 / 注释 / 代码 / 混合）、函数识别、健康度评分公式</td>
+            <td><span class="owner"><span class="pill pill-l">李燃</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">代码度量 · 可视化</td>
+            <td>13 列明细表、环形 / 条形 / 排行三视图、文件排行、CSV 与 Markdown 报告导出</td>
+            <td><span class="owner"><span class="pill pill-l">李燃</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">算术游戏 · 题库与判题</td>
+            <td>7 档难度阶梯、表达式树生成、按运算优先级的取值校验、答题判分与错题复盘</td>
+            <td><span class="owner"><span class="pill pill-x">熊泰彧</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">算术游戏 · 奖励与结算</td>
+            <td>学生 / 家长登录、一次性关卡奖励、每日奖励与连续打卡、家长自定义奖励与兑现</td>
+            <td><span class="owner"><span class="pill pill-l">李燃</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">算术游戏 · 前端体验</td>
+            <td>童真风格视觉、数字键盘与键盘输入、音效与彩带、响应式与离线可用</td>
+            <td><span class="owner"><span class="pill pill-x">熊泰彧</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">小组主页与发布</td>
+            <td>信息架构与文案、项目截图与画廊、GitHub Pages 部署、版本说明</td>
+            <td><span class="owner"><span class="pill pill-l">李燃</span></span></td>
+          </tr>
+          <tr>
+            <td class="mod">质量保障（共同）</td>
+            <td>18 份人工标注语料、与 CPython <code>tokenize</code> 对拍 1,548 个文件、78 项游戏逻辑断言、界面截图回归</td>
+            <td><span class="owner"><span class="pill pill-x">熊泰彧</span><span class="pill pill-l">李燃</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="collab reveal">
+      <div class="box">
+        <h4>🗓 每周例会</h4>
+        <p>固定周中同步一次进度：上周完成什么、卡在哪里、这周交付什么，会议结论直接写进迭代清单。</p>
+      </div>
+      <div class="box">
+        <h4>🌿 分支与评审</h4>
+        <p>功能在独立分支开发，合并前互相看一遍改动；界面改动必须附截图，逻辑改动必须补测试。</p>
+      </div>
+      <div class="box">
+        <h4>📚 文档同步</h4>
+        <p>用例图、类图、统计口径与接口说明随代码一起更新，保证报告里的描述和程序实际行为一致。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 技术栈 -->
+<section id="tech" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Toolbox</span>
+      <h2>技术栈与工程实践</h2>
+      <p>不追求堆技术，只把用到的每一件工具用到位：能建模、能测试、能打包、能发布。</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech reveal">
+        <h4><span>💻</span>编程语言</h4>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">C++</span><span class="chip">Java</span>
+          <span class="chip">JavaScript</span><span class="chip">HTML5</span><span class="chip">CSS3</span>
+        </div>
+      </div>
+      <div class="tech reveal">
+        <h4><span>🧱</span>框架与库</h4>
+        <div class="chips">
+          <span class="chip">PyQt6</span><span class="chip">PyInstaller</span><span class="chip">Canvas 2D</span>
+          <span class="chip">Web Audio API</span><span class="chip">localStorage</span>
+        </div>
+      </div>
+      <div class="tech reveal">
+        <h4><span>🛠</span>工具与平台</h4>
+        <div class="chips">
+          <span class="chip">Visual Studio</span><span class="chip">VS Code</span><span class="chip">Git / GitHub</span>
+          <span class="chip">GitHub Pages</span><span class="chip">无头 Edge</span>
+        </div>
+      </div>
+      <div class="tech reveal">
+        <h4><span>📐</span>方法与流程</h4>
+        <div class="chips">
+          <span class="chip">UML 用例 / 类图</span><span class="chip">词法分析</span><span class="chip">单元测试</span>
+          <span class="chip">对拍验证</span><span class="chip">截图回归</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 工程过程 -->
+<section id="process">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Process</span>
+      <h2>工程过程</h2>
+      <p>从 9 月的中期，到 12 月的期末：两次评审之间，我们重写了统计引擎与游戏模式。</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item done reveal">
+        <div class="tl-date">2026.09</div>
+        <h4>需求建模：用例图与类图</h4>
+        <p>确定两个系统的参与者、主场景与异常场景，拆分 MainWindow / CodeAnalyzer / 图表组件等核心类。</p>
+      </div>
+      <div class="tl-item done reveal">
+        <div class="tl-date">2026.10</div>
+        <h4>v1 原型：能跑起来的第一版</h4>
+        <p>代码统计支持 5 种语言 + 环形图；算术游戏支持简单 / 中等 / 困难三档难度与金币兑换券。</p>
+      </div>
+      <div class="tl-item done reveal">
+        <div class="tl-date">2026.11.04</div>
+        <h4>中期报告与评审</h4>
+        <p>提交《现代软件工程课程设计》中期报告，梳理已实现功能、类建模与界面截图。</p>
+      </div>
+      <div class="tl-item done reveal">
+        <div class="tl-date">2026.11</div>
+        <h4>v2 重构：把“能跑”变成“算得准、看得懂”</h4>
+        <p>统计引擎改成词法状态机并补上 18 份语料对拍；游戏改成闯关 + 日常双模式，加入家长中心与自定义奖励。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-date">2026.12</div>
+        <h4>期末：测试、文档与在线发布</h4>
+        <p>补充自动化测试与界面回归截图，更新报告并把主页与两件作品发布到 GitHub Pages。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 截图 -->
+<section id="gallery" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Gallery</span>
+      <h2>界面一览</h2>
+      <p>点击任意截图可放大查看，支持键盘 ← → 切换、Esc 关闭。</p>
+    </div>
+    <div class="gallery reveal">
+      <div class="g-item" data-shot="code-overview" data-cap="CodeLens · 概览（浅色）"><img src="assets/code-overview.jpg" alt="CodeLens 概览"><span>CodeLens · 概览</span></div>
+      <div class="g-item" data-shot="code-chart" data-cap="CodeLens · 100% 堆叠条形占比"><img src="assets/code-chart.jpg" alt="CodeLens 条形图"><span>CodeLens · 条形占比</span></div>
+      <div class="g-item" data-shot="code-files" data-cap="CodeLens · 文件排行"><img src="assets/code-files.jpg" alt="CodeLens 文件排行"><span>CodeLens · 文件排行</span></div>
+      <div class="g-item" data-shot="code-dark" data-cap="CodeLens · 深色主题"><img src="assets/code-dark.jpg" alt="CodeLens 深色主题"><span>CodeLens · 深色主题</span></div>
+      <div class="g-item" data-shot="game-login" data-cap="算术大冒险 · 学生 / 家长登录"><img src="assets/game-login.jpg" alt="游戏登录"><span>算术大冒险 · 登录</span></div>
+      <div class="g-item" data-shot="game-levels" data-cap="算术大冒险 · 闯关地图"><img src="assets/game-levels.jpg" alt="闯关地图"><span>算术大冒险 · 闯关地图</span></div>
+      <div class="g-item" data-shot="game-quiz" data-cap="算术大冒险 · 答题界面"><img src="assets/game-quiz.jpg" alt="答题界面"><span>算术大冒险 · 答题</span></div>
+      <div class="g-item" data-shot="game-result" data-cap="算术大冒险 · 结算与错题复盘"><img src="assets/game-result.jpg" alt="结算界面"><span>算术大冒险 · 结算</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>第 7 组 · 工程作品集</h4>
+        <p>现代软件工程课程设计 · 2026 秋季学期<br>
+        熊泰彧 2024141460284 · 李燃 2024141460303</p>
+      </div>
+      <div>
+        <h4>作品入口</h4>
+        <p>
+          <a href="Arithmetic_problem.html" target="_blank" rel="noopener">算术大冒险（网页版）</a><br>
+          <a href="https://github.com/7qiqia77q567/group-hpmepage/blob/main/code_statistic.py" target="_blank" rel="noopener">CodeLens 源码</a><br>
+          <a href="https://github.com/7qiqia77q567/group-hpmepage/releases" target="_blank" rel="noopener">版本与打包产物</a>
+        </p>
+      </div>
+      <div>
+        <h4>相关文档</h4>
+        <p>
+          <a href="README.md" target="_blank" rel="noopener">项目说明</a><br>
+          <a href="https://github.com/7qiqia77q567/group-hpmepage" target="_blank" rel="noopener">GitHub 仓库</a>
+        </p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 第 7 组 · Hosted on GitHub Pages</span>
+      <span>页面更新：2026-12 · 单文件零依赖</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图查看">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="关闭">✕</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+  <img id="lbImg" alt="截图预览">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="下一张">›</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---- 移动端导航 ---- */
+  var navLinks = document.getElementById('navLinks');
+  document.getElementById('navToggle').addEventListener('click', function(){
+    navLinks.classList.toggle('open');
+  });
+  navLinks.addEventListener('click', function(e){
+    if (e.target.tagName === 'A') navLinks.classList.remove('open');
+  });
+
+  /* ---- 滚动入场（不支持 IntersectionObserver 时直接显示） ---- */
+  var revealAll = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    Array.prototype.forEach.call(revealAll, function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    Array.prototype.forEach.call(revealAll, function(el){ io.observe(el); });
+  }
+
+  /* ---- 数字滚动 ---- */
+  var counted = false;
+  var statBox = document.querySelector('.stats');
+  function runCounters(){
+    if (counted || !statBox) return;
+    counted = true;
+    document.querySelectorAll('[data-count]').forEach(function(el){
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      var suffix = el.getAttribute('data-suffix') || '';
+      var start = Date.now();
+      el.textContent = '0' + suffix;
+      var timer = setInterval(function(){
+        var p = Math.min(1, (Date.now() - start) / 900);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased) + suffix;
+        if (p >= 1) {
+          clearInterval(timer);
+          el.textContent = target + suffix;
+        }
+      }, 24);
+    });
+  }
+  var statIO = new IntersectionObserver(function(entries){
+    if (entries[0].isIntersecting) { runCounters(); statIO.disconnect(); }
+  }, { threshold: 0.4 });
+  if (statBox) statIO.observe(statBox);
+
+  /* ---- 回到顶部 ---- */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    toTop.classList.toggle('show', window.scrollY > 600);
+  }, { passive: true });
+  toTop.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---- 截图灯箱 ---- */
+  var gallery = [
+    { id: 'code-overview', src: 'assets/code-overview.jpg', cap: 'CodeLens · 概览：指标卡 + 语言明细 + 环形占比' },
+    { id: 'code-chart', src: 'assets/code-chart.jpg', cap: 'CodeLens · 100% 堆叠条形占比' },
+    { id: 'code-files', src: 'assets/code-files.jpg', cap: 'CodeLens · 文件排行' },
+    { id: 'code-dark', src: 'assets/code-dark.jpg', cap: 'CodeLens · 深色主题' },
+    { id: 'game-login', src: 'assets/game-login.jpg', cap: '算术大冒险 · 学生 / 家长登录' },
+    { id: 'game-home', src: 'assets/game-home.jpg', cap: '算术大冒险 · 学生首页' },
+    { id: 'game-levels', src: 'assets/game-levels.jpg', cap: '算术大冒险 · 闯关地图' },
+    { id: 'game-quiz', src: 'assets/game-quiz.jpg', cap: '算术大冒险 · 答题界面' },
+    { id: 'game-result', src: 'assets/game-result.jpg', cap: '算术大冒险 · 结算与错题复盘' },
+    { id: 'game-parent', src: 'assets/game-parent.jpg', cap: '算术大冒险 · 家长中心' }
+  ];
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  var current = 0;
+  var lastFocus = null;
+
+  function openLightbox(index){
+    current = index;
+    updateLightbox();
+    lightbox.classList.add('show');
+    lastFocus = document.activeElement;
+    document.body.style.overflow = 'hidden';
+  }
+  function updateLightbox(){
+    var item = gallery[current];
+    lbImg.src = item.src;
+    lbImg.alt = item.cap;
+    lbCap.textContent = item.cap + '  (' + (current + 1) + ' / ' + gallery.length + ')';
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('show');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function step(delta){
+    current = (current + delta + gallery.length) % gallery.length;
+    updateLightbox();
+  }
+
+  document.querySelectorAll('[data-shot]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var id = el.getAttribute('data-shot');
+      var index = gallery.findIndex(function(g){ return g.id === id; });
+      if (index >= 0) openLightbox(index);
+    });
+  });
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lightbox.addEventListener('click', function(e){
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function(e){
+    if (!lightbox.classList.contains('show')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+})();
+</script>
 </body>
 </html>

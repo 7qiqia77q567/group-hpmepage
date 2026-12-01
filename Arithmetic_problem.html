@@ -1,460 +1,2495 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小学生算术大冒险 🎮</title>
-    <!-- 引入 Tailwind CSS 美化界面 -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入可爱圆润的字体与中文支持 -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
-    <!-- 引入通关彩带特效库 -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>
-        body {
-            font-family: 'Fredoka', 'Noto Sans SC', sans-serif;
-            background: linear-gradient(135deg, #fef08a 0%, #fed7aa 50%, #bae6fd 100%);
-            min-height: 100vh;
-            user-select: none;
-        }
-        .card-shadow {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-        }
-        .bounce-hover:hover {
-            transform: translateY(-3px);
-            transition: transform 0.2s ease;
-        }
-        .bounce-hover:active {
-            transform: scale(0.96);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E5">
+<title>算术大冒险 · 闯关与每日挑战</title>
+<style>
+/* ============================================================
+   算术大冒险 v2 · 设计系统
+   - 零外部依赖（不依赖 CDN / 在线字体 / 图片），离线可直接打开
+   - 面向小学生的童真风格：厚描边贴纸卡片、糖果配色、弹跳动效
+   ============================================================ */
+:root{
+  --ink:#3A3260;
+  --ink-2:#6F679A;
+  --ink-3:#A29BC6;
+  --paper:#FFFFFF;
+  --line:#EAE3FA;
+  --line-2:#F3EEFF;
+
+  --sun:#FFC53D;
+  --sun-deep:#FF9A1F;
+  --sun-soft:#FFF4D8;
+
+  --sky:#45C4F5;
+  --sky-deep:#1FA8E0;
+  --sky-soft:#E1F7FF;
+
+  --mint:#2FD3A0;
+  --mint-deep:#12B385;
+  --mint-soft:#DEFBF2;
+
+  --coral:#FF7B93;
+  --coral-deep:#F4577A;
+  --coral-soft:#FFE7EE;
+
+  --grape:#A78BFA;
+  --grape-deep:#8B5CF6;
+  --grape-soft:#F1EBFF;
+
+  --r-xl:34px;
+  --r-lg:26px;
+  --r-md:18px;
+  --r-sm:12px;
+
+  --sticker:0 8px 0 rgba(167,139,250,.16), 0 22px 40px -22px rgba(70,50,140,.45);
+  --sticker-sm:0 5px 0 rgba(167,139,250,.16), 0 12px 22px -14px rgba(70,50,140,.35);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Hiragino Sans GB",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 620px at 8% -12%, #FFF1CF 0%, rgba(255,241,207,0) 62%),
+    radial-gradient(900px 560px at 108% 4%, #DDF3FF 0%, rgba(221,243,255,0) 58%),
+    radial-gradient(760px 520px at 50% 118%, #F0E6FF 0%, rgba(240,230,255,0) 60%),
+    linear-gradient(168deg,#FFF9EF 0%,#F4FBFF 46%,#F7F1FF 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit}
+input{font-family:inherit}
+
+/* ---------- 背景装饰 ---------- */
+.scene{position:relative;min-height:100vh;padding:10px 0 60px}
+.blob{position:fixed;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none;z-index:0}
+.b1{width:340px;height:340px;left:-90px;top:120px;background:#FFE2A8}
+.b2{width:300px;height:300px;right:-70px;top:60px;background:#C9EEFF}
+.b3{width:280px;height:280px;right:12%;bottom:-100px;background:#E4D7FF}
+.floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floaties span{
+  position:absolute;font-size:30px;opacity:.5;
+  animation:floaty 9s ease-in-out infinite;
+}
+.floaties span:nth-child(1){left:5%;top:16%;animation-delay:-1s}
+.floaties span:nth-child(2){left:88%;top:24%;font-size:24px;animation-delay:-3s}
+.floaties span:nth-child(3){left:12%;top:74%;font-size:26px;animation-delay:-5s}
+.floaties span:nth-child(4){left:80%;top:70%;animation-delay:-2s}
+.floaties span:nth-child(5){left:46%;top:8%;font-size:20px;animation-delay:-6s}
+.floaties span:nth-child(6){left:64%;top:86%;font-size:22px;animation-delay:-4s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(6deg)}}
+
+/* ---------- 布局 ---------- */
+.shell{position:relative;z-index:1;width:100%;max-width:940px;margin:0 auto;padding:14px 16px 30px;
+  min-height:calc(100vh - 80px);display:flex;flex-direction:column;justify-content:center}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .42s cubic-bezier(.22,.9,.28,1.1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.stack{display:grid;gap:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1}
+.center{text-align:center}
+
+/* ---------- 卡片 / 按钮 ---------- */
+.card{
+  background:var(--paper);
+  border:3px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--sticker);
+}
+.card-soft{
+  background:rgba(255,255,255,.72);
+  border:2px dashed var(--line);
+  border-radius:var(--r-md);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:var(--r-md);
+  padding:13px 22px;font-size:16px;font-weight:800;letter-spacing:.3px;
+  cursor:pointer;user-select:none;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  box-shadow:0 5px 0 rgba(58,50,96,.16);
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(58,50,96,.16)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+.btn-primary{background:linear-gradient(180deg,#FFD166,#FF9A1F);color:#5A2E00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.btn-sky{background:linear-gradient(180deg,#7BDAFF,#2FB3EA);color:#023A50}
+.btn-mint{background:linear-gradient(180deg,#7CF0CE,#1FC795);color:#02382A}
+.btn-coral{background:linear-gradient(180deg,#FF9FB2,#F4577A);color:#4A0616}
+.btn-grape{background:linear-gradient(180deg,#C4B2FF,#8B5CF6);color:#fff}
+.btn-ghost{background:#fff;border:2px solid var(--line);color:var(--ink-2);box-shadow:0 4px 0 var(--line-2)}
+.btn-lg{padding:16px 26px;font-size:18px;border-radius:20px}
+.btn-block{width:100%}
+.icon-btn{
+  width:40px;height:40px;border-radius:14px;border:2px solid var(--line);background:#fff;
+  font-size:16px;font-weight:800;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 4px 0 var(--line-2);transition:transform .12s,box-shadow .12s;
+}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line-2)}
+.chip{
+  border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+}
+.chip:hover{border-color:var(--grape);color:var(--grape-deep)}
+.chip.active{background:var(--grape-soft);border-color:var(--grape);color:var(--grape-deep)}
+.link{border:none;background:none;color:var(--grape-deep);font-weight:800;cursor:pointer;text-decoration:underline;font-size:13px;padding:2px 4px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{
+  width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(160deg,#FFF0C9,#FFD9E6);border:3px solid #fff;
+  box-shadow:0 6px 0 rgba(167,139,250,.2),0 12px 22px -14px rgba(70,50,140,.5);
+  flex:none;
+}
+.hello{font-size:19px;font-weight:900;letter-spacing:.3px}
+.hello small{font-size:13px;color:var(--ink-3);font-weight:700;margin-left:6px}
+.sub{font-size:12.5px;color:var(--ink-2);font-weight:700;margin-top:2px}
+.pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  font-weight:900;font-size:15px;border:2px solid;
+}
+.pill-gold{background:var(--sun-soft);border-color:#FFE0A3;color:#8A5A00}
+.pill-pink{background:var(--coral-soft);border-color:#FFC9D6;color:#A61B44}
+.pill-grape{background:var(--grape-soft);border-color:#DCCEFF;color:var(--grape-deep)}
+.pill b{font-size:17px}
+
+/* ---------- 模式卡片 ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mode-card{
+  position:relative;text-align:left;border:none;border-radius:var(--r-xl);
+  padding:22px 22px 20px;cursor:pointer;overflow:hidden;color:#fff;
+  box-shadow:0 10px 0 rgba(0,0,0,.06),0 24px 40px -22px rgba(70,50,140,.6);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1.2),box-shadow .16s;
+  min-height:196px;display:flex;flex-direction:column;gap:8px;
+}
+.mode-card:hover{transform:translateY(-4px) rotate(-.4deg)}
+.mode-card:active{transform:translateY(2px)}
+.mode-level{background:linear-gradient(150deg,#FFB65C 0%,#FF8A3D 48%,#F9703E 100%)}
+.mode-daily{background:linear-gradient(150deg,#69D9FF 0%,#33B8F2 46%,#5E8BFF 100%)}
+.mode-card::after{
+  content:"";position:absolute;width:190px;height:190px;border-radius:50%;
+  right:-56px;bottom:-72px;background:rgba(255,255,255,.18);
+}
+.mode-card::before{
+  content:"";position:absolute;width:90px;height:90px;border-radius:50%;
+  right:52px;bottom:-28px;background:rgba(255,255,255,.14);
+}
+.mode-emoji{font-size:38px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.mode-title{font-size:22px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mode-desc{font-size:12.5px;font-weight:700;opacity:.92;line-height:1.5;max-width:88%}
+.mode-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.32);overflow:hidden;margin-top:auto}
+.mode-bar i{display:block;height:100%;border-radius:999px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.85)}
+.mode-meta{font-size:12px;font-weight:800;opacity:.95;display:flex;justify-content:space-between}
+.mode-cta{
+  margin-top:6px;font-size:13px;font-weight:900;background:rgba(255,255,255,.22);
+  border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 12px;align-self:flex-start;
+}
+.mode-card .lock-note{position:absolute;right:18px;top:18px;background:rgba(0,0,0,.16);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800}
+
+/* ---------- 首页次级卡片 ---------- */
+.home-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}
+.mini-card{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.mini-emoji{font-size:30px}
+.mini-label{font-size:11.5px;font-weight:900;color:var(--ink-3);letter-spacing:.8px}
+.mini-value{font-size:16px;font-weight:900;margin-top:2px}
+.mini-sub{font-size:11.5px;color:var(--ink-2);font-weight:700;margin-top:2px}
+.shop-cta{
+  border:3px dashed #D9CCFF;background:linear-gradient(160deg,#FFFFFF,#F7F1FF);
+  border-radius:var(--r-lg);padding:18px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  box-shadow:var(--sticker-sm);transition:transform .15s;text-align:left;
+}
+.shop-cta:hover{transform:translateY(-3px)}
+.shop-cta .big{font-size:30px}
+.shop-cta .t{font-size:15px;font-weight:900}
+.shop-cta .s{font-size:11.5px;color:var(--ink-2);font-weight:700}
+
+/* ---------- 关卡地图 ---------- */
+.levels-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.levels-head h2{margin:0;font-size:20px;font-weight:900}
+.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:6px 0 10px}
+.level{
+  position:relative;border:3px solid var(--line);background:#fff;border-radius:22px;
+  padding:14px 8px 12px;cursor:pointer;display:grid;gap:4px;justify-items:center;
+  box-shadow:0 6px 0 var(--line-2);transition:transform .14s,box-shadow .14s,border-color .14s;
+}
+.level:hover{transform:translateY(-4px)}
+.level:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line-2)}
+.level .num{font-size:20px;font-weight:900;letter-spacing:.5px}
+.level .stars{font-size:12px;letter-spacing:1px;height:14px}
+.level.done{border-color:#B9F3DF;background:linear-gradient(180deg,#F0FFF9,#E2FBF2)}
+.level.done .num{color:var(--mint-deep)}
+.level.locked{opacity:.62;cursor:not-allowed;background:#FAF8FF}
+.level.locked .num{color:var(--ink-3)}
+.level.current{border-color:var(--sun);background:linear-gradient(180deg,#FFF9E8,#FFF1CC);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 0 #FFE8A8,0 0 0 0 rgba(255,197,61,.6)}50%{box-shadow:0 6px 0 #FFE8A8,0 0 0 12px rgba(255,197,61,0)}}
+.level .badge{position:absolute;top:-6px;right:-4px;font-size:14px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+
+/* ---------- 题目卡 / 键盘 ---------- */
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.quiz-mode{font-weight:900;font-size:14px;color:var(--ink-2);background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+.combo{font-weight:900;font-size:13px;color:#C2410C;background:#FFEDD5;border:2px solid #FFD7B0;border-radius:999px;padding:8px 12px;opacity:0;transition:opacity .2s,transform .2s}
+.combo.on{opacity:1;transform:scale(1.04)}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{flex:1;height:8px;border-radius:999px;background:#EAE4F8;transition:background .25s}
+.dots i.ok{background:linear-gradient(90deg,#5EE7B8,#22C795)}
+.dots i.bad{background:linear-gradient(90deg,#FFB3C1,#F4577A)}
+.dots i.now{background:#FFC53D;box-shadow:0 0 0 3px #FFF1C9}
+.question-card{padding:26px 22px 22px;text-align:center;position:relative;overflow:hidden}
+.question-card::after{
+  content:"";position:absolute;inset:0;background:radial-gradient(600px 200px at 50% -30%,#FFF6DA,transparent 70%);
+  pointer-events:none;
+}
+.q-tag{position:relative;font-size:12px;font-weight:900;color:var(--ink-3);letter-spacing:2px}
+.q-expr{
+  position:relative;font-size:clamp(28px,7vw,44px);font-weight:900;letter-spacing:2px;
+  margin:14px 0 8px;line-height:1.35;word-break:break-word;
+  font-variant-numeric:tabular-nums;
+}
+.q-expr .ans-slot{color:var(--sun-deep)}
+.answer-box{
+  position:relative;display:inline-grid;place-items:center;min-width:180px;height:74px;
+  margin:8px auto 0;padding:0 20px;border-radius:20px;border:3px dashed #FFD98A;
+  background:linear-gradient(180deg,#FFFDF5,#FFF4DA);font-size:38px;font-weight:900;
+  color:var(--ink);letter-spacing:2px;font-variant-numeric:tabular-nums;
+}
+.answer-box.empty{color:var(--ink-3);font-size:26px}
+.answer-box.good{border-color:#8BE9C5;background:linear-gradient(180deg,#F0FFF9,#D9FBEC);color:var(--mint-deep);animation:popIn .3s}
+.answer-box.bad{border-color:#FFB3C1;background:linear-gradient(180deg,#FFF5F7,#FFE1E8);color:var(--coral-deep);animation:shake .4s}
+@keyframes popIn{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.feedback{min-height:26px;font-size:14px;font-weight:900;margin-top:10px}
+.feedback.good{color:var(--mint-deep)}
+.feedback.bad{color:var(--coral-deep)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;width:100%;max-width:560px}
+.key{
+  border:3px solid var(--line);background:#fff;border-radius:20px;padding:16px 0;
+  font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 var(--line-2);
+  transition:transform .1s,box-shadow .1s;font-variant-numeric:tabular-nums;
+}
+.key:hover{border-color:#D8CCFF}
+.key:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line-2)}
+.key-fn{font-size:20px}
+.key-ok{background:linear-gradient(180deg,#7CF0CE,#1FC795);color:#02382A;border-color:#A9F3DE}
+.key-del{background:#FFF6E8;border-color:#FFE1B4;color:#8A5A00}
+
+/* ---------- 结算 ---------- */
+.result-hero{text-align:center;padding:8px 0 4px}
+.result-emoji{font-size:66px;line-height:1;animation:popIn .5s cubic-bezier(.2,.9,.3,1.4)}
+.result-title{font-size:26px;font-weight:900;margin:10px 0 4px}
+.result-sub{font-size:13px;color:var(--ink-2);font-weight:700}
+.stars{font-size:34px;letter-spacing:6px;height:46px;margin-top:6px}
+.stars span{display:inline-block;opacity:0;transform:scale(.4);animation:starPop .45s cubic-bezier(.2,.9,.3,1.5) forwards}
+@keyframes starPop{to{opacity:1;transform:scale(1)}}
+.res-stats{margin-top:14px;padding:6px 20px}
+.res-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px dashed var(--line-2);font-weight:800;color:var(--ink-2)}
+.res-row:last-child{border-bottom:none}
+.res-row b{font-size:17px;color:var(--ink)}
+.res-row .gold{color:#B45309;font-size:18px}
+.review{margin-top:12px;padding:16px 18px}
+.review h3{margin:0 0 8px;font-size:13px;color:var(--ink-3);letter-spacing:1px}
+.review-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line-2);font-size:13.5px;font-weight:800}
+.review-item:last-child{border-bottom:none}
+.review-item .q{color:var(--ink)}
+.review-item .a{color:var(--mint-deep)}
+.review-item .u{color:var(--coral-deep);margin-left:8px}
+.res-actions{display:grid;gap:10px;margin-top:16px;grid-template-columns:1fr 1fr}
+.res-actions .btn-block{grid-column:1 / -1}
+
+/* ---------- 商店 ---------- */
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reward-item{
+  background:#fff;border:3px solid var(--line);border-radius:var(--r-lg);padding:16px;
+  box-shadow:var(--sticker-sm);display:flex;flex-direction:column;gap:8px;position:relative;
+}
+.reward-item .emoji{font-size:34px;line-height:1}
+.reward-item .name{font-size:16px;font-weight:900}
+.reward-item .desc{font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.45;min-height:32px}
+.reward-item .cost{font-size:13px;font-weight:900;color:#B45309;background:var(--sun-soft);border:2px solid #FFE0A3;border-radius:999px;padding:4px 10px;align-self:flex-start}
+.reward-item .buy{margin-top:2px}
+.reward-item.owned{border-color:#B9F3DF;background:linear-gradient(180deg,#FFFFFF,#F2FFFB)}
+.shop-empty{grid-column:1/-1;text-align:center;padding:26px;color:var(--ink-2);font-weight:800;font-size:13px}
+
+/* ---------- 家长中心 ---------- */
+.parent-tabs{display:flex;gap:8px;margin-bottom:14px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:5px}
+.parent-tabs button{
+  flex:1;border:none;background:transparent;border-radius:12px;padding:10px;font-size:13.5px;
+  font-weight:900;color:var(--ink-2);cursor:pointer;
+}
+.parent-tabs button.active{background:var(--grape-soft);color:var(--grape-deep)}
+.parent-panel{display:none}
+.parent-panel.active{display:block;animation:fadeUp .3s both}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#fff;border:3px solid var(--line);border-radius:20px;padding:12px;text-align:center;box-shadow:0 5px 0 var(--line-2)}
+.stat .v{font-size:22px;font-weight:900}
+.stat .k{font-size:11px;font-weight:800;color:var(--ink-3);margin-top:2px}
+.list-card{padding:6px 18px;margin-top:12px}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed var(--line-2)}
+.list-row:last-child{border-bottom:none}
+.list-row .e{font-size:24px}
+.list-row .t{font-size:14px;font-weight:900}
+.list-row .d{font-size:11.5px;color:var(--ink-2);font-weight:700}
+.list-row .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tag{font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;border:2px solid}
+.tag-pending{background:#FFF4E0;border-color:#FFDCA8;color:#9A5B00}
+.tag-done{background:#E6FBF3;border-color:#A9F3DE;color:#0B7C5B}
+.mini-btn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:900;cursor:pointer;color:var(--ink-2)}
+.mini-btn:hover{border-color:var(--grape);color:var(--grape-deep)}
+.mini-btn.danger:hover{border-color:var(--coral);color:var(--coral-deep)}
+.student-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.switch-chip{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;font-weight:900;font-size:13px;color:var(--ink-2)}
+.switch-chip .av{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;background:var(--grape-soft);font-size:15px}
+.switch-chip.active{border-color:var(--grape);color:var(--grape-deep);background:var(--grape-soft)}
+.panel-title{font-size:15px;font-weight:900;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.panel-title .hint{font-size:11.5px;color:var(--ink-3);font-weight:700}
+.progress-line{height:10px;border-radius:999px;background:#EFEAFB;overflow:hidden;margin-top:8px}
+.progress-line i{display:block;height:100%;background:linear-gradient(90deg,#FFD166,#FF9A1F)}
+
+/* ---------- 登录 ---------- */
+.login-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch;margin-top:6px}
+.login-hero{padding:26px 24px;border-radius:var(--r-xl);color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#7CD7FF 0%,#6E8BFF 52%,#A882FF 100%);
+  box-shadow:0 14px 0 rgba(110,139,255,.22),0 30px 50px -26px rgba(70,50,140,.7);
+  display:flex;flex-direction:column;gap:6px;min-height:420px;
+}
+.login-hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-90px;background:rgba(255,255,255,.16)}
+.login-hero::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;left:-70px;bottom:-80px;background:rgba(255,255,255,.12)}
+.hero-mascot{font-size:64px;line-height:1;animation:bob 3.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.login-hero h1{font-size:30px;font-weight:900;margin:8px 0 2px;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hero-sub{font-size:13px;font-weight:700;opacity:.92;margin:0}
+.hero-list{list-style:none;padding:0;margin:auto 0 0;display:grid;gap:8px;position:relative;z-index:1}
+.hero-list li{
+  display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;
+  background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:8px 12px;
+  font-size:14px;
+}
+.hero-list li span{grid-column:2;font-size:11.5px;opacity:.9;font-weight:700}
+.login-card{padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px}
+.role-tabs{display:flex;gap:8px;background:#F6F2FF;border-radius:16px;padding:5px}
+.role-tab{flex:1;border:none;background:transparent;border-radius:12px;padding:10px;font-size:14px;font-weight:900;color:var(--ink-2);cursor:pointer}
+.role-tab.active{background:#fff;color:var(--grape-deep);box-shadow:0 4px 0 rgba(167,139,250,.18)}
+.login-card h2{margin:6px 0 0;font-size:18px;font-weight:900}
+.field{display:grid;gap:6px;margin-top:6px}
+.field label{font-size:12px;font-weight:900;color:var(--ink-3);letter-spacing:.5px}
+.field input{
+  width:100%;border:3px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;font-weight:800;
+  background:#FCFAFF;color:var(--ink);outline:none;transition:border-color .15s,background .15s;
+}
+.field input:focus{border-color:var(--grape);background:#fff}
+.field input::placeholder{color:#C9C2E4;font-weight:700}
+.form-error{min-height:18px;font-size:12px;font-weight:800;color:var(--coral-deep)}
+.login-switch{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.demo-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800;color:var(--ink-3);border-top:2px dashed var(--line-2);padding-top:12px;margin-top:2px;flex-wrap:wrap}
+.login-note{text-align:center;font-size:11px;font-weight:700;color:var(--ink-3);margin-top:auto;padding-top:10px}
+.hidden{display:none !important}
+
+/* ---------- 弹窗 / 提示 / 彩带 ---------- */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(46,36,80,.55);
+  display:none;place-items:center;z-index:50;padding:18px;
+}
+.modal-mask.show{display:grid}
+.modal-mask.show .modal{animation:modalIn .22s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes modalIn{from{transform:translateY(14px) scale(.96)}to{transform:none}}
+.modal{width:min(460px,100%);padding:22px;max-height:86vh;overflow:auto}
+.modal h3{margin:0 0 4px;font-size:19px;font-weight:900}
+.modal p{margin:0 0 12px;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.6}
+.modal-actions{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
+.emoji-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.emoji-picker button{border:2px solid var(--line);background:#fff;border-radius:12px;font-size:20px;width:42px;height:42px;cursor:pointer}
+.emoji-picker button.active{border-color:var(--grape);background:var(--grape-soft)}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:80;
+  background:#3A3260;color:#fff;border-radius:999px;padding:12px 20px;font-size:13.5px;font-weight:800;
+  box-shadow:0 16px 30px -14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.good{background:#0F8A66}
+.toast.bad{background:#B3264A}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+.hero-symbols{display:flex;gap:16px;font-size:30px;opacity:.6;margin:16px 0 0;position:relative;z-index:1}
+.hero-quote{margin:auto 0;background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.4);
+  border-radius:18px;padding:14px 16px;font-size:13.5px;font-weight:800;line-height:1.8;
+  position:relative;z-index:1}
+.hero-symbols span{animation:floaty 6s ease-in-out infinite;display:inline-block}
+.hero-symbols span:nth-child(2){animation-delay:-1.5s}
+.hero-symbols span:nth-child(3){animation-delay:-3s}
+.hero-symbols span:nth-child(4){animation-delay:-4.5s}
+
+/* ---------- 首页底部统计 ---------- */
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.hstat{background:rgba(255,255,255,.8);border:2px solid var(--line);border-radius:18px;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 0 var(--line-2)}
+.hstat .k{font-size:11.5px;font-weight:800;color:var(--ink-3)}
+.hstat b{font-size:17px;font-weight:900;color:var(--ink)}
+.home-footer{text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:14px}
+
+/* ---------- 小屏适配 ---------- */
+@media (max-width:820px){
+  .login-wrap{grid-template-columns:1fr}
+  .login-hero{min-height:260px}
+  .hero-list{margin-top:12px}
+  .modes{grid-template-columns:1fr}
+  .home-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .levels-grid{grid-template-columns:repeat(4,1fr)}
+  .shop-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .shell{padding:10px 10px 24px}
+  .levels-grid{grid-template-columns:repeat(3,1fr)}
+  .res-actions{grid-template-columns:1fr}
+  .pills{width:100%;justify-content:flex-end}
+  .hello{font-size:16px}
+  .avatar{width:46px;height:46px;font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
 </head>
-<body class="flex items-center justify-center p-4">
 
-    <div id="app" class="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-3xl card-shadow p-6 sm:p-8 border-4 border-yellow-300 relative overflow-hidden">
-        
-        <!-- 动态音效控制（无外部音频文件，使用 Web Audio API 合成萌趣音效） -->
+<body>
+<div class="scene">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="floaties"><span>☁️</span><span>⭐</span><span>🚀</span><span>🌈</span><span>✨</span><span>🎈</span></div>
 
-        <!-- ================= 1. 主菜单界面 ================= -->
-        <div id="screen-home" class="space-y-6">
-            <div class="text-center space-y-2">
-                <span class="text-5xl">🦁 🚀 🦄</span>
-                <h1 class="text-3xl sm:text-4xl font-black text-amber-600 drop-shadow-sm">算术大冒险</h1>
-                <p class="text-gray-500 font-medium text-sm">快乐学数学，每天赢金币换零花钱！</p>
-            </div>
+  <main class="shell">
 
-            <!-- 资产状态面板 -->
-            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex justify-around items-center text-center">
-                <div>
-                    <div class="text-xs text-amber-700 font-bold">我的金币</div>
-                    <div class="text-2xl font-black text-amber-500 flex items-center justify-center gap-1">
-                        🪙 <span id="txt-coins">0</span>
-                    </div>
-                </div>
-                <div class="h-10 w-0.5 bg-amber-200"></div>
-                <div>
-                    <div class="text-xs text-pink-600 font-bold">零花钱兑换券</div>
-                    <div class="text-2xl font-black text-pink-500 flex items-center justify-center gap-1">
-                        🎫 <span id="txt-vouchers">0</span> 张
-                    </div>
-                </div>
-            </div>
-
-            <!-- 每日奖励提示 -->
-            <div id="daily-status-banner" class="text-center text-xs font-bold text-emerald-600 bg-emerald-50 py-2 rounded-xl border border-emerald-200">
-                ✨ 今日首次通关可获得金币奖励！
-            </div>
-
-            <!-- 难度选择按钮组 -->
-            <div class="space-y-3">
-                <h2 class="text-sm font-bold text-gray-600 ml-1">请选择挑战难度：</h2>
-                
-                <button onclick="startGame('easy')" class="w-full bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-black py-4 px-6 rounded-2xl shadow-lg bounce-hover flex justify-between items-center text-lg">
-                    <span class="flex items-center gap-2">🌱 简单关卡</span>
-                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full">30题 · 奖 10金币</span>
-                </button>
-
-                <button onclick="startGame('medium')" class="w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white font-black py-4 px-6 rounded-2xl shadow-lg bounce-hover flex justify-between items-center text-lg">
-                    <span class="flex items-center gap-2">⭐ 中等关卡</span>
-                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full">60题 · 奖 45金币</span>
-                </button>
-
-                <button onclick="startGame('hard')" class="w-full bg-gradient-to-r from-purple-400 to-indigo-500 hover:from-purple-500 hover:to-indigo-600 text-white font-black py-4 px-6 rounded-2xl shadow-lg bounce-hover flex justify-between items-center text-lg">
-                    <span class="flex items-center gap-2">🔥 困难关卡</span>
-                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full">100题 · 奖 100金币</span>
-</button>
-            </div>
-
-            <!-- 商店入口 -->
-            <button onclick="openShop()" class="w-full bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-black py-3.5 px-6 rounded-2xl shadow-md bounce-hover flex items-center justify-center gap-2 text-base">
-                🛒 进入零花钱商店 (100金币 = 1元兑换券)
-            </button>
+    <!-- ================= 1. 登录 / 注册 ================= -->
+    <section id="scr-login" class="screen active">
+      <div class="login-wrap">
+        <div class="login-hero">
+          <div class="hero-mascot">🐼</div>
+          <h1>算术大冒险</h1>
+          <p class="hero-sub">100 以内四则运算 · 闯关 + 每日挑战</p>
+          <div class="hero-symbols"><span>➕</span><span>➖</span><span>✖️</span><span>➗</span></div>
+          <div class="hero-quote">🐼 “把 100 以内的加减乘除<br>练成小菜一碟！”</div>
+          <ul class="hero-list">
+            <li>🗺️<b>闯关模式</b><span>20 个关卡，越往后越难，每关奖励一次性</span></li>
+            <li>📅<b>日常模式</b><span>每天 20 题，难度跟着闯关进度走</span></li>
+            <li>🎁<b>家长奖励</b><span>家长自定义奖励，金币兑换后由家长兑现</span></li>
+          </ul>
         </div>
 
+        <div class="login-card card">
+          <div class="role-tabs" id="login-role-tabs">
+            <button type="button" class="role-tab active" data-role="student">👦 学生登录</button>
+            <button type="button" class="role-tab" data-role="parent">👨‍👩‍👧 家长登录</button>
+          </div>
+          <h2 id="login-title">欢迎回来，小小探险家！</h2>
 
-        <!-- ================= 2. 游戏答题界面 ================= -->
-        <div id="screen-game" class="hidden space-y-6">
-            <!-- 顶栏状态 -->
-            <div class="flex justify-between items-center">
-                <button onclick="quitGame()" class="text-sm font-bold text-gray-400 hover:text-gray-600 bg-gray-100 px-3 py-1.5 rounded-xl">
-                    ⬅ 退出
-                </button>
-                <div id="game-progress-text" class="font-black text-amber-600 text-lg">第 1 / 30 题</div>
-                <div class="text-sm font-bold text-rose-500 bg-rose-50 px-3 py-1.5 rounded-xl">
-                    ❤️ 答对: <span id="game-correct-count">0</span>
-                </div>
+          <!-- 登录 -->
+          <form id="login-form" autocomplete="on" novalidate>
+            <div class="field">
+              <label for="login-user">用户名</label>
+              <input id="login-user" name="username" autocomplete="username" placeholder="输入用户名">
             </div>
+            <div class="field">
+              <label for="login-pass">密码</label>
+              <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
+            </div>
+            <div class="form-error" id="login-error"></div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="btn-login">进入冒险 🚀</button>
+          </form>
 
-            <!-- 进度条 -->
-            <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-                <div id="progress-bar" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+          <!-- 注册 -->
+          <form id="reg-form" class="hidden" novalidate>
+            <div class="field">
+              <label for="reg-nick">昵称（会显示在游戏里）</label>
+              <input id="reg-nick" placeholder="例如：小明">
             </div>
+            <div class="field">
+              <label for="reg-user">用户名（用于登录）</label>
+              <input id="reg-user" autocomplete="username" placeholder="2-16 个字符">
+            </div>
+            <div class="field">
+              <label for="reg-pass">密码</label>
+              <input id="reg-pass" type="password" autocomplete="new-password" placeholder="至少 4 位">
+            </div>
+            <div class="field">
+              <label for="reg-pass2">确认密码</label>
+              <input id="reg-pass2" type="password" autocomplete="new-password" placeholder="再输入一次">
+            </div>
+            <div class="field hidden" id="reg-child-wrap">
+              <label for="reg-child">孩子用户名（选填，方便直接看他的进度）</label>
+              <input id="reg-child" placeholder="例如：xiaoming">
+            </div>
+            <div class="form-error" id="reg-error"></div>
+            <button class="btn btn-mint btn-lg btn-block" type="submit" id="btn-register">注册并开始 🎉</button>
+          </form>
 
-            <!-- 题目卡片 -->
-            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-4 border-amber-200 rounded-3xl p-8 text-center space-y-4">
-                <div id="q-expression" class="text-4xl sm:text-5xl font-black text-gray-700 tracking-wider">
-                    12 + 8 = ?
-                </div>
-                <div id="feedback-msg" class="text-sm font-bold h-6 text-emerald-600 transition-all"></div>
-            </div>
-
-            <!-- 输入区域 -->
-            <div class="space-y-4">
-                <input type="number" id="user-answer" autofocus placeholder="请输入答案数字..." 
-                    class="w-full text-center text-3xl font-black py-4 rounded-2xl border-4 border-amber-300 focus:border-amber-500 focus:outline-none bg-amber-50/50 text-gray-700 shadow-inner"
-                    onkeydown="if(event.key === 'Enter') submitAnswer()">
-                
-                <button onclick="submitAnswer()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 rounded-2xl shadow-lg text-xl bounce-hover">
-                    提交答案 🚀
-                </button>
-            </div>
+          <div class="login-switch">
+            <span id="login-switch-text">还没有账号？</span>
+            <button class="link" id="to-register" type="button">注册新账号</button>
+          </div>
+          <div class="demo-row">
+            <span>先看一眼？</span>
+            <button class="chip" type="button" data-demo="student">学生演示</button>
+            <button class="chip" type="button" data-demo="parent">家长演示</button>
+          </div>
+          <div class="login-note">🔒 账号、金币与关卡进度只保存在本机浏览器</div>
         </div>
+      </div>
+    </section>
 
-
-        <!-- ================= 3. 结算界面 ================= -->
-        <div id="screen-result" class="hidden text-center space-y-6 py-4">
-            <div class="text-6xl" id="result-emoji">🎉</div>
-            <h2 id="result-title" class="text-3xl font-black text-gray-800">挑战成功！</h2>
-            
-            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 space-y-3 max-w-sm mx-auto">
-                <div class="flex justify-between text-gray-600 font-bold">
-                    <span>总题数：</span>
-                    <span id="res-total">30</span>
-                </div>
-                <div class="flex justify-between text-gray-600 font-bold">
-                    <span>答对题数：</span>
-                    <span id="res-correct" class="text-emerald-600">28</span>
-                </div>
-                <div class="flex justify-between text-gray-600 font-bold">
-                    <span>正确率：</span>
-                    <span id="res-rate" class="text-amber-600">93.3%</span>
-                </div>
-                <div class="border-t border-amber-200 pt-3 flex justify-between items-center">
-                    <span class="font-bold text-gray-700">获得金币：</span>
-                    <span id="res-reward" class="text-2xl font-black text-amber-500">+10 🪙</span>
-                </div>
-            </div>
-
-            <p id="res-note" class="text-xs font-bold text-gray-400"></p>
-
-            <button onclick="goHome()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-4 rounded-2xl shadow-lg text-lg bounce-hover">
-                返回主菜单 🏠
-            </button>
+    <!-- ================= 2. 学生首页 ================= -->
+    <section id="scr-home" class="screen">
+      <header class="topbar">
+        <div class="who">
+          <div class="avatar" id="home-avatar">🦊</div>
+          <div>
+            <div class="hello">你好，<span id="home-name">小小探险家</span>！</div>
+            <div class="sub" id="home-sub">已通关 0 / 20 关 · 总星 0 ⭐</div>
+          </div>
         </div>
-
-
-        <!-- ================= 4. 商店界面 ================= -->
-        <div id="screen-shop" class="hidden space-y-6">
-            <div class="flex justify-between items-center">
-                <button onclick="goHome()" class="text-sm font-bold text-gray-400 hover:text-gray-600 bg-gray-100 px-3 py-1.5 rounded-xl">
-                    ⬅ 返回
-                </button>
-<h2 class="text-xl font-black text-pink-500">🛒 零花钱商店</h2>
-                <div class="w-12"></div>
-            </div>
-
-            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 text-center">
-                <div class="text-xs text-pink-600 font-bold">当前拥有金币</div>
-                <div class="text-3xl font-black text-amber-500 mt-1">🪙 <span id="shop-coins">0</span></div>
-            </div>
-
-            <!-- 商品卡片 -->
-            <div class="bg-white border-2 border-gray-100 rounded-2xl p-5 flex items-center justify-between shadow-sm">
-                <div class="space-y-1">
-                    <div class="font-black text-gray-800 text-lg">🎫 1元人民币兑换券</div>
-                    <div class="text-xs text-gray-400 font-medium">使用100金币兑换1张（可积攒找爸爸妈妈兑现）</div>
-                </div>
-                <button onclick="buyVoucher()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black px-5 py-3 rounded-xl shadow-md bounce-hover text-sm">
-                    兑换 (100🪙)
-                </button>
-            </div>
-
-            <div class="text-center text-xs text-gray-400 font-medium pt-4">
-                💡 提示：合理安排游戏时间，认真答题赚取零花钱哦！
-            </div>
+        <div class="pills">
+          <div class="pill pill-gold">🪙 <b id="home-coins">0</b></div>
+          <div class="pill pill-pink">🎫 <b id="home-vouchers">0</b></div>
+          <button class="icon-btn" id="btn-sound" title="音效开关" aria-label="音效开关">🔊</button>
+          <button class="icon-btn" id="btn-logout" title="退出登录" aria-label="退出登录">⏏</button>
         </div>
+      </header>
 
-    </div>
+      <div class="modes">
+        <button class="mode-card mode-level" id="btn-level">
+          <div class="mode-emoji">🗺️</div>
+          <div class="mode-title">闯关模式</div>
+          <div class="mode-desc">一步一步变强，越往后的关卡题目越复杂，每关金币奖励一次性发放。</div>
+          <div class="mode-meta"><span id="level-count">0 / 20 关</span><span id="level-star-total">⭐ 0</span></div>
+          <div class="mode-bar"><i id="level-fill" style="width:0%"></i></div>
+          <div class="mode-cta" id="level-cta">开始第 1 关 →</div>
+        </button>
 
-    <!-- ================= 核心游戏逻辑 JavaScript ================= -->
-    <script>
-        // 本地数据存储与初始化
-        let userData = JSON.parse(localStorage.getItem('math_game_data')) || {
-            coins: 0,
-            vouchers: 0,
-            lastRewardDate: ''
-        };
+        <button class="mode-card mode-daily" id="btn-daily">
+          <div class="mode-emoji">📅</div>
+          <div class="mode-title">日常模式</div>
+          <div class="mode-desc">每天 20 道随机题，难度由你的通关数量决定，完成即可领当日金币。</div>
+          <div class="mode-meta"><span id="daily-meta">今天还没做</span><span id="daily-streak">🔥 0 天</span></div>
+          <div class="mode-bar"><i id="daily-fill" style="width:0%"></i></div>
+          <div class="mode-cta" id="daily-cta">开始今日挑战 →</div>
+        </button>
+      </div>
 
-        function saveUserData() {
-            localStorage.setItem('math_game_data', JSON.stringify(userData));
-            updateUI();
+      <div class="home-grid">
+        <div class="card mini-card">
+          <div class="mini-emoji" id="daily-state-emoji">🌤️</div>
+          <div class="grow">
+            <div class="mini-label">今日状态</div>
+            <div class="mini-value" id="daily-state-title">还没有开始</div>
+            <div class="mini-sub" id="daily-state-sub">完成 20 题并且正确率 90% 以上就能领金币</div>
+          </div>
+        </div>
+        <button class="shop-cta" id="btn-shop">
+          <div class="big">🛒</div>
+          <div>
+            <div class="t">奖励商店</div>
+            <div class="s" id="shop-sub">用金币兑换家长准备的好礼</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="home-stats">
+        <div class="hstat"><span class="k">累计答题</span><b id="home-answered">0</b></div>
+        <div class="hstat"><span class="k">总正确率</span><b id="home-accuracy">0%</b></div>
+        <div class="hstat"><span class="k">待兑现奖励</span><b id="home-pending">0</b></div>
+      </div>
+      <div class="home-footer">每天坚持 10 分钟，数学就会越来越棒 🌟</div>
+    </section>
+
+    <!-- ================= 3. 关卡地图 ================= -->
+    <section id="scr-levels" class="screen">
+      <div class="levels-head">
+        <button class="icon-btn" id="btn-levels-back" aria-label="返回">←</button>
+        <h2>闯关地图</h2>
+        <span class="pill pill-grape">⭐ <b id="levels-star-total">0</b></span>
+      </div>
+      <div class="card" style="padding:16px 14px">
+        <div class="levels-grid" id="levels-grid"></div>
+        <div class="center" style="font-size:12px;font-weight:800;color:var(--ink-3);margin-top:6px">
+          每关 10 道题，答对 9 道及以上就能过关；通关后解锁下一关
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. 日常模式说明 ================= -->
+    <section id="scr-daily" class="screen">
+      <div class="levels-head">
+        <button class="icon-btn" id="btn-daily-back" aria-label="返回">←</button>
+        <h2>今日挑战</h2>
+        <span class="pill pill-gold" id="daily-streak-pill">🔥 0 天</span>
+      </div>
+      <div class="card center" style="padding:26px 22px">
+        <div style="font-size:56px;line-height:1">📅</div>
+        <div style="font-size:20px;font-weight:900;margin-top:6px" id="daily-diff-name">难度</div>
+        <div class="stars" id="daily-diff-stars" style="height:38px;font-size:26px;letter-spacing:4px">★★★</div>
+        <div style="font-size:13px;font-weight:800;color:var(--ink-2);margin-top:2px" id="daily-diff-desc"></div>
+        <div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <span class="pill pill-grape">🔢 <b id="daily-count">20</b> 题</span>
+          <span class="pill pill-gold">🪙 <b id="daily-reward">30</b> 金币</span>
+          <span class="pill pill-pink">🎯 90% 过关</span>
+        </div>
+        <div class="form-error" id="daily-done-note" style="margin-top:12px;color:var(--mint-deep)"></div>
+        <button class="btn btn-sky btn-lg btn-block" id="btn-daily-start" style="margin-top:14px">开始挑战 🚀</button>
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:10px">
+          每一题都要算对哦，答错的题会在结算页告诉你正确答案
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. 答题 ================= -->
+    <section id="scr-quiz" class="screen">
+      <div class="quiz-top">
+        <button class="icon-btn" id="quiz-exit" aria-label="退出答题">✕</button>
+        <div class="quiz-mode" id="quiz-mode-label">闯关 · 第 1 关</div>
+        <div class="combo" id="quiz-combo">🔥 连对 0</div>
+      </div>
+      <div class="dots" id="quiz-dots"></div>
+
+      <div class="card question-card">
+        <div class="q-tag" id="q-tag">第 1 题</div>
+        <div class="q-expr" id="q-expr">1 + 1 = ?</div>
+        <div class="answer-box empty" id="answer-box">?</div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key key-fn key-del" data-key="del">⌫</button>
+        <button class="key" data-key="0">0</button>
+        <button class="key key-fn key-ok" data-key="ok">✓</button>
+      </div>
+      <div class="center" style="font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:10px">
+        也可以用键盘：数字键输入 · Backspace 删除 · Enter 提交
+      </div>
+    </section>
+
+    <!-- ================= 6. 结算 ================= -->
+    <section id="scr-result" class="screen">
+      <div class="result-hero">
+        <div class="result-emoji" id="res-emoji">🎉</div>
+        <h2 class="result-title" id="res-title">闯关成功！</h2>
+        <div class="result-sub" id="res-sub"></div>
+        <div class="stars" id="res-stars"></div>
+      </div>
+
+      <div class="card res-stats">
+        <div class="res-row"><span>这套题共</span><b><span id="res-total">10</span> 题</b></div>
+        <div class="res-row"><span>答对了</span><b><span id="res-correct">10</span> 题</b></div>
+        <div class="res-row"><span>正确率</span><b id="res-rate">100%</b></div>
+        <div class="res-row"><span>获得金币</span><b class="gold" id="res-reward">+20 🪙</b></div>
+      </div>
+      <div style="text-align:center;font-size:12px;font-weight:800;color:var(--ink-2);margin-top:8px" id="res-reward-note"></div>
+
+      <div class="card review hidden" id="res-review">
+        <h3>这几道题再来看看 👀</h3>
+        <div id="res-review-list"></div>
+      </div>
+
+      <div class="res-actions">
+        <button class="btn btn-ghost" id="btn-res-retry">🔁 再来一次</button>
+        <button class="btn btn-primary" id="btn-res-next">下一关 →</button>
+        <button class="btn btn-mint btn-block" id="btn-res-home">🏠 回到首页</button>
+      </div>
+    </section>
+
+    <!-- ================= 7. 奖励商店 ================= -->
+    <section id="scr-shop" class="screen">
+      <div class="shop-head">
+        <button class="icon-btn" id="btn-shop-back" aria-label="返回">←</button>
+        <h2 style="margin:0;font-size:20px;font-weight:900">🛒 奖励商店</h2>
+        <div class="pills">
+          <div class="pill pill-gold">🪙 <b id="shop-coins">0</b></div>
+          <div class="pill pill-pink">🎫 <b id="shop-pending">0</b></div>
+        </div>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+      <div class="center" style="font-size:11.5px;font-weight:800;color:var(--ink-3);margin-top:14px;line-height:1.7">
+        兑换后会生成一张兑换券，等家长在「家长中心 · 兑换」里点「已兑现」就完成啦
+      </div>
+    </section>
+
+    <!-- ================= 8. 家长中心 ================= -->
+    <section id="scr-parent" class="screen">
+      <header class="topbar">
+        <div class="who">
+          <div class="avatar" id="parent-avatar" style="background:linear-gradient(160deg,#E8F7FF,#DCD6FF)">👩</div>
+          <div>
+            <div class="hello">家长中心 <small id="parent-name">家长</small></div>
+            <div class="sub" id="parent-sub">查看孩子进度 · 管理奖励</div>
+          </div>
+        </div>
+        <div class="pills">
+          <button class="icon-btn" id="btn-parent-logout" title="退出登录" aria-label="退出登录">⏏</button>
+        </div>
+      </header>
+
+      <div class="student-switch" id="parent-students"></div>
+
+      <div class="parent-tabs" id="parent-tabs">
+        <button class="active" data-tab="overview">📊 学习概览</button>
+        <button data-tab="redeem">🎫 兑换记录</button>
+        <button data-tab="rewards">🎁 奖励设置</button>
+      </div>
+
+      <div class="parent-panel active" id="panel-overview">
+        <div class="stat-grid" id="p-stats"></div>
+        <div class="card list-card">
+          <div class="panel-title">闯关进度 <span class="hint" id="p-progress-text">0 / 20 关</span></div>
+          <div class="progress-line"><i id="p-progress-bar" style="width:0%"></i></div>
+          <div class="panel-title">最近记录 <span class="hint">最多显示 8 条</span></div>
+          <div id="p-history"></div>
+        </div>
+        <div class="card list-card">
+          <div class="panel-title">数据管理</div>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div class="d" style="font-size:11.5px;color:var(--ink-2);font-weight:700">
+              清空该学生的金币、关卡进度与兑换记录（账号保留）
+            </div>
+            <button class="mini-btn danger" id="btn-reset-progress">重置该学生进度</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="parent-panel" id="panel-redeem">
+        <div class="card list-card">
+          <div class="panel-title">待兑现 <span class="hint" id="p-pending-count">0 张</span></div>
+          <div id="p-redeem-list"></div>
+        </div>
+      </div>
+
+      <div class="parent-panel" id="panel-rewards">
+        <div class="card list-card">
+          <div class="panel-title">奖励清单 <span class="hint">学生用金币兑换，家长兑现</span></div>
+          <div id="p-reward-list"></div>
+          <button class="btn btn-grape btn-block" id="btn-add-reward" style="margin-top:12px">＋ 添加一个新的奖励</button>
+        </div>
+        <div class="card list-card">
+          <div class="panel-title">奖励规则</div>
+          <div class="d" style="font-size:12px;color:var(--ink-2);font-weight:700;line-height:1.9">
+            · 闯关模式：每关 10 题，答对 9 题及以上过关，首次通关奖励 <b>20 金币</b>（每关只发一次）。<br>
+            · 日常模式：每天 20 题，正确率 90% 以上奖励 <b>30 金币</b>（每天只发一次）。<br>
+            · 金币不能直接提现，需要在这里上架的奖励中兑换，兑换后由家长确认兑现。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 弹窗 / 提示 / 彩带 -->
+<div class="modal-mask" id="modal-mask">
+  <div class="modal card" id="modal-card">
+    <h3 id="modal-title">提示</h3>
+    <p id="modal-desc"></p>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ============================================================================
+   ===== CORE START =====
+   算术大冒险 · 核心逻辑（纯 JS，不依赖 DOM，方便用 Node 做单元测试）
+
+   设计要点
+   1. 题目由"表达式树"生成，再按运算优先级渲染成字符串：
+      · 树值 = 小朋友按「先乘除后加减、有括号先算括号」算出来的值，两者一致
+      · 生成后统一校验：所有中间结果与最终结果都是 0~100 的整数、除法必须整除
+   2. 难度只由「表达式的复杂程度」决定：数字个数、运算符种类、是否出现括号；
+      与题目数量无关。（闯关每关固定 10 题，日常固定 20 题）
+   3. 账号 / 进度 / 奖励全部存在 localStorage，密码只存加盐哈希。
+   ============================================================================ */
+
+/* ===== CORE START ===== */
+(function (global) {
+  'use strict';
+
+  var CONFIG = {
+    DB_KEY: 'codekids_math_db_v2',
+    SESSION_KEY: 'codekids_math_session_v2',
+    VERSION: 2,
+    LEVEL_COUNT: 20,
+    LEVEL_QUESTIONS: 10,
+    DAILY_QUESTIONS: 20,
+    PASS_RATE: 0.9,
+    LEVEL_REWARD: 20,
+    DAILY_REWARD: 30,
+    MIN_PASSWORD: 4,
+    HISTORY_LIMIT: 24
+  };
+
+  /* ---------------------------------------------------------------- 难度阶梯 */
+  /* nums: 数字个数；ops: 允许的运算符；paren: 是否允许括号；max: 数字上限 */
+  var TIERS = [
+    { id: 0, name: '热身小径', stars: 1, nums: 2, ops: ['+', '-'], paren: false, max: 30,
+      desc: '两位数加减法，先把小脑袋转起来' },
+    { id: 1, name: '四则入口', stars: 2, nums: 2, ops: ['+', '-', '×', '÷'], paren: false, max: 50,
+      desc: '加、减、乘、除都会出现' },
+    { id: 2, name: '连加连减', stars: 2, nums: 3, ops: ['+', '-'], paren: false, max: 40,
+      desc: '三个数连在一起算' },
+    { id: 3, name: '混合运算', stars: 3, nums: 3, ops: ['+', '-', '×', '÷'], paren: false, max: 30,
+      desc: '先乘除、后加减' },
+    { id: 4, name: '括号登场', stars: 3, nums: 3, ops: ['+', '-', '×', '÷'], paren: true, max: 20,
+      desc: '括号里的要先算哦' },
+    { id: 5, name: '四则挑战', stars: 4, nums: 4, ops: ['+', '-', '×', '÷'], paren: true, max: 18,
+      desc: '四个数加括号，一步一步来' },
+    { id: 6, name: '算术大师', stars: 5, nums: 5, ops: ['+', '-', '×', '÷'], paren: true, max: 15,
+      desc: '五个数的终极考验，稳住别慌' }
+  ];
+
+  var TIER_BANDS = [[1, 2, 0], [3, 4, 1], [5, 7, 2], [8, 10, 3], [11, 13, 4], [14, 16, 5], [17, 20, 6]];
+
+  function clampTier(id) {
+    id = Number(id) || 0;
+    return Math.max(0, Math.min(TIERS.length - 1, Math.round(id)));
+  }
+
+  function tierForLevel(level) {
+    level = Math.max(1, Math.min(CONFIG.LEVEL_COUNT, Number(level) || 1));
+    for (var i = 0; i < TIER_BANDS.length; i++) {
+      if (level >= TIER_BANDS[i][0] && level <= TIER_BANDS[i][1]) return TIER_BANDS[i][2];
+    }
+    return TIERS.length - 1;
+  }
+
+  /** 日常难度：每通关 3 关升一级，最高到最后一档 */
+  function tierForDaily(cleared) {
+    cleared = Math.max(0, Number(cleared) || 0);
+    return clampTier(Math.floor(cleared / 3));
+  }
+
+  /* ---------------------------------------------------------------- 表达式树 */
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pickOne(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function evalTree(node, trace) {
+    if (node.t === 'num') { if (trace) trace.push(node.v); return node.v; }
+    var a = evalTree(node.l, trace);
+    var b = evalTree(node.r, trace);
+    var v;
+    switch (node.o) {
+      case '+': v = a + b; break;
+      case '-': v = a - b; break;
+      case '×': v = a * b; break;
+      case '÷':
+        if (b === 0 || a % b !== 0) { if (trace) trace.push(NaN); return NaN; }
+        v = a / b;
+        break;
+      default: return NaN;
+    }
+    if (trace) trace.push(v);
+    return v;
+  }
+
+  /** 按运算优先级渲染，必要时加括号（右侧是 - / ÷ 时也要加） */
+  function renderTree(node, parent, isRight) {
+    if (node.t === 'num') return String(node.v);
+    var prec = (node.o === '×' || node.o === '÷') ? 2 : 1;
+    var body = renderTree(node.l, { op: node.o, prec: prec }, false) +
+               ' ' + node.o + ' ' +
+               renderTree(node.r, { op: node.o, prec: prec }, true);
+    var need = false;
+    if (parent) {
+      if (prec < parent.prec) need = true;
+      else if (isRight && (parent.op === '-' || parent.op === '÷')) need = true;
+    }
+    return need ? '(' + body + ')' : body;
+  }
+
+  /**
+   * 按「先乘除后加减、括号优先」解析并求值，返回 { value, trace }。
+   * trace 记录小朋友实际会算出的每一个中间结果——用它来保证「计算过程」也在 100 以内。
+   */
+  function parseExpression(text) {
+    var tokens = String(text).match(/\d+|[+\-×÷()]/g) || [];
+    var pos = 0;
+    var trace = [];
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+    function parseExpr() {
+      var v = parseTerm();
+      while (peek() === '+' || peek() === '-') {
+        var op = next();
+        var r = parseTerm();
+        v = op === '+' ? v + r : v - r;
+        trace.push(v);
+      }
+      return v;
+    }
+    function parseTerm() {
+      var v = parseFactor();
+      while (peek() === '×' || peek() === '÷') {
+        var op = next();
+        var r = parseFactor();
+        if (op === '×') {
+          v = v * r;
+        } else {
+          if (!r || v % r !== 0) { trace.push(NaN); pos = tokens.length; return NaN; }
+          v = v / r;
         }
+        trace.push(v);
+      }
+      return v;
+    }
+    function parseFactor() {
+      if (peek() === '(') {
+        next();
+        var inner = parseExpr();
+        next();
+        return inner;
+      }
+      return parseInt(next(), 10);
+    }
+    var value = parseExpr();
+    if (pos !== tokens.length) return { value: NaN, trace: trace };
+    return { value: value, trace: trace };
+  }
 
-        function updateUI() {
-            document.getElementById('txt-coins').innerText = userData.coins;
-            document.getElementById('txt-vouchers').innerText = userData.vouchers;
-            document.getElementById('shop-coins').innerText = userData.coins;
+  function hasTrivialOperand(node) {    if (node.t === 'num') return false;
+    if ((node.o === '×' || node.o === '÷')) {
+      if (node.l.t === 'num' && node.l.v === 1) return true;
+      if (node.r.t === 'num' && node.r.v === 1) return true;
+    }
+    return hasTrivialOperand(node.l) || hasTrivialOperand(node.r);
+  }
 
-            // 检查今日是否已领奖
-            const today = new Date().toDateString();
-            const banner = document.getElementById('daily-status-banner');
-            if (userData.lastRewardDate === today) {
-                banner.innerText = "ℹ️ 今日金币奖励已领取，明天通关可再次获得！";
-                banner.className = "text-center text-xs font-bold text-gray-500 bg-gray-100 py-2 rounded-xl border border-gray-200";
-            } else {
-                banner.innerText = "✨ 今日首次通关可获得金币奖励！";
-                banner.className = "text-center text-xs font-bold text-emerald-600 bg-emerald-50 py-2 rounded-xl border border-emerald-200";
-            }
+  function countNumbers(node) {
+    if (node.t === 'num') return 1;
+    return countNumbers(node.l) + countNumbers(node.r);
+  }
+
+  function makeTree(budget, spec, depth) {
+    if (budget <= 1) return { t: 'num', v: randInt(1, spec.max) };
+    if (depth >= 4) return { t: 'num', v: randInt(1, spec.max) };
+    var leftBudget = randInt(1, budget - 1);
+    var rightBudget = budget - leftBudget;
+    var op = pickOne(spec.ops);
+    return {
+      t: 'op', o: op,
+      l: makeTree(leftBudget, spec, depth + 1),
+      r: makeTree(rightBudget, spec, depth + 1)
+    };
+  }
+
+  /* ---------------------------------------------------------------- 出题器 */
+  function QuestionGenerator() {}
+
+  QuestionGenerator.prototype.generate = function (tierId, exclude) {
+    var spec = TIERS[clampTier(tierId)];
+    exclude = exclude || {};
+    var best = null;
+    for (var attempt = 0; attempt < 800; attempt++) {
+      var tree = makeTree(spec.nums, spec, 0);
+      if (countNumbers(tree) !== spec.nums) continue;
+      if (hasTrivialOperand(tree)) continue;
+      var text = renderTree(tree, null, false);
+      if (!spec.paren && text.indexOf('(') >= 0) continue;
+      if (spec.paren && text.indexOf('(') < 0 && Math.random() < 0.7) continue;
+      /* 关键：按"渲染后的字符串"校验，而不是按树的求值顺序，
+         否则 27 × 6 ÷ 3 这种式子小朋友算出来的中间结果是 162 */
+      var parsed = parseExpression(text);
+      var value = parsed.value;
+      if (!Number.isInteger(value) || value < 1 || value > 100) continue;
+      var ok = true;
+      for (var i = 0; i < parsed.trace.length; i++) {
+        var t = parsed.trace[i];
+        if (!Number.isInteger(t) || t < 0 || t > 100) { ok = false; break; }
+      }
+      if (!ok) continue;
+      if (exclude[text]) continue;
+      best = { expr: text, answer: value, tier: spec.id, tierName: spec.name };
+      break;
+    }
+    if (!best) best = fallbackQuestion(spec, exclude);
+    return best;
+  };
+
+  /** 极端情况下的兜底：一定满足 100 以内、正整数、整除 */
+  function fallbackQuestion(spec, exclude) {
+    for (var i = 0; i < 200; i++) {
+      var a = randInt(1, Math.min(spec.max, 40));
+      var b = randInt(1, Math.max(1, Math.min(100 - a, spec.max)));
+      var expr = a + ' + ' + b;
+      if (!exclude[expr]) return { expr: expr, answer: a + b, tier: spec.id, tierName: spec.name };
+    }
+    return { expr: '1 + 1', answer: 2, tier: spec.id, tierName: spec.name };
+  }
+
+  QuestionGenerator.prototype.makeSet = function (tierId, count) {
+    var seen = {};
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      var q = this.generate(tierId, seen);
+      seen[q.expr] = true;
+      list.push(q);
+    }
+    return list;
+  };
+
+  /* ---------------------------------------------------------------- 工具 */
+  function todayStr(d) {
+    var x = d ? new Date(d) : new Date();
+    var m = String(x.getMonth() + 1).padStart(2, '0');
+    var day = String(x.getDate()).padStart(2, '0');
+    return x.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function dateOffsetStr(days) {
+    var x = new Date();
+    x.setDate(x.getDate() + days);
+    return todayStr(x);
+  }
+
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Date.now().toString(36) + '_' +
+           Math.floor(Math.random() * 1e6).toString(36);
+  }
+
+  /** 简易加盐哈希（课程设计用；正式产品应使用服务端 bcrypt 等） */
+  function hashPass(password, salt) {
+    var s = String(salt) + '::' + String(password);
+    var h1 = 0x811c9dc5 >>> 0;
+    var h2 = 0x1000193 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = (h1 ^ c) >>> 0;
+      h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 = (Math.imul(h2 ^ c, 2246822519) + i) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  /* ---------------------------------------------------------------- 数据 */
+  function defaultRewards() {
+    return [
+      { id: 'rw_show', emoji: '🎬', name: '看 30 分钟动画片', cost: 60, desc: '在家长陪同下观看' },
+      { id: 'rw_ice', emoji: '🍦', name: '一支冰淇淋', cost: 80, desc: '周末兑现，口味自己选' },
+      { id: 'rw_cash', emoji: '🎫', name: '1 元零花钱兑换券', cost: 100, desc: '找爸爸妈妈换真钱' },
+      { id: 'rw_park', emoji: '🧸', name: '周末公园玩 1 小时', cost: 150, desc: '和爸爸妈妈一起去' },
+      { id: 'rw_book', emoji: '📚', name: '挑一本新绘本', cost: 200, desc: '去书店自己挑一本' }
+    ];
+  }
+
+  function blankProgress() {
+    return {
+      coins: 0,
+      cleared: 0,
+      stars: {},
+      rewarded: {},
+      daily: { doneDate: '', streak: 0, correct: 0, total: 0 },
+      totals: { answered: 0, correct: 0 },
+      history: [],
+      redemptions: []
+    };
+  }
+
+  function blankDB() {
+    return { version: CONFIG.VERSION, users: [], progress: {}, rewards: defaultRewards(), createdAt: Date.now() };
+  }
+
+  function memoryStorage() {
+    var data = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function (k, v) { data[k] = String(v); },
+      removeItem: function (k) { delete data[k]; }
+    };
+  }
+
+  /* ---------------------------------------------------------------- Store */
+  function Store(storage) {
+    this.storage = storage || memoryStorage();
+    this.db = this._load();
+  }
+
+  Store.prototype._load = function () {
+    var raw = null;
+    try { raw = this.storage.getItem(CONFIG.DB_KEY); } catch (e) { raw = null; }
+    if (!raw) return blankDB();
+    try {
+      var db = JSON.parse(raw);
+      if (!db || typeof db !== 'object') return blankDB();
+      if (!Array.isArray(db.users)) db.users = [];
+      if (!db.progress || typeof db.progress !== 'object') db.progress = {};
+      if (!Array.isArray(db.rewards) || !db.rewards.length) db.rewards = defaultRewards();
+      return db;
+    } catch (e) {
+      return blankDB();
+    }
+  };
+
+  Store.prototype.save = function () {
+    try { this.storage.setItem(CONFIG.DB_KEY, JSON.stringify(this.db)); } catch (e) { /* 忽略配额错误 */ }
+  };
+
+  Store.prototype.userById = function (id) {
+    for (var i = 0; i < this.db.users.length; i++) if (this.db.users[i].id === id) return this.db.users[i];
+    return null;
+  };
+
+  Store.prototype.userByName = function (name) {
+    var key = String(name || '').trim().toLowerCase();
+    for (var i = 0; i < this.db.users.length; i++) {
+      if (String(this.db.users[i].username).toLowerCase() === key) return this.db.users[i];
+    }
+    return null;
+  };
+
+  Store.prototype.students = function () {
+    return this.db.users.filter(function (u) { return u.role === 'student'; });
+  };
+
+  Store.prototype.progressOf = function (userId) {
+    if (!this.db.progress[userId]) this.db.progress[userId] = blankProgress();
+    var p = this.db.progress[userId];
+    ['coins', 'cleared'].forEach(function (k) { if (typeof p[k] !== 'number') p[k] = 0; });
+    if (!p.stars) p.stars = {};
+    if (!p.rewarded) p.rewarded = {};
+    if (!p.daily) p.daily = { doneDate: '', streak: 0, correct: 0, total: 0 };
+    if (!p.totals) p.totals = { answered: 0, correct: 0 };
+    if (!Array.isArray(p.history)) p.history = [];
+    if (!Array.isArray(p.redemptions)) p.redemptions = [];
+    return p;
+  };
+
+  Store.prototype.setSession = function (userId) {
+    try { this.storage.setItem(CONFIG.SESSION_KEY, JSON.stringify({ userId: userId, at: Date.now() })); } catch (e) {}
+  };
+
+  Store.prototype.getSession = function () {
+    var raw = null;
+    try { raw = this.storage.getItem(CONFIG.SESSION_KEY); } catch (e) {}
+    if (!raw) return null;
+    try {
+      var s = JSON.parse(raw);
+      return s && s.userId ? this.userById(s.userId) : null;
+    } catch (e) { return null; }
+  };
+
+  Store.prototype.clearSession = function () {
+    try { this.storage.removeItem(CONFIG.SESSION_KEY); } catch (e) {}
+  };
+
+  /* ---------------------------------------------------------------- 账号 */
+  var USERNAME_RE = /^[A-Za-z0-9_\u4e00-\u9fa5]{2,16}$/;
+
+  var Auth = {
+    register: function (store, form) {
+      var role = form.role === 'parent' ? 'parent' : 'student';
+      var nickname = String(form.nickname || '').trim();
+      var username = String(form.username || '').trim();
+      var password = String(form.password || '');
+      if (nickname.length < 1 || nickname.length > 12) return { ok: false, error: '昵称请填 1~12 个字' };
+      if (!USERNAME_RE.test(username)) return { ok: false, error: '用户名只能用 2~16 位字母、数字、下划线或汉字' };
+      if (store.userByName(username)) return { ok: false, error: '这个用户名已经被注册啦' };
+      if (password.length < CONFIG.MIN_PASSWORD) return { ok: false, error: '密码至少 ' + CONFIG.MIN_PASSWORD + ' 位' };
+      var salt = Math.random().toString(36).slice(2, 10);
+      var user = {
+        id: uid('u'), role: role, username: username, nickname: nickname,
+        salt: salt, pass: hashPass(password, salt), createdAt: Date.now(),
+        childUsername: String(form.childUsername || '').trim()
+      };
+      store.db.users.push(user);
+      if (role === 'student') store.progressOf(user.id);
+      store.save();
+      return { ok: true, user: user };
+    },
+
+    login: function (store, form) {
+      var role = form.role === 'parent' ? 'parent' : 'student';
+      var username = String(form.username || '').trim();
+      var password = String(form.password || '');
+      if (!username) return { ok: false, error: '请输入用户名' };
+      var user = store.userByName(username);
+      if (!user) return { ok: false, error: '没有找到这个用户名，先去注册吧' };
+      if (user.role !== role) {
+        return { ok: false, error: role === 'student' ? '这是家长账号，请切换到「家长登录」' : '这是学生账号，请切换到「学生登录」' };
+      }
+      if (hashPass(password, user.salt) !== user.pass) return { ok: false, error: '密码不对，再试一次' };
+      return { ok: true, user: user };
+    }
+  };
+
+  /* ---------------------------------------------------------------- 一局游戏 */
+  function Game(options) {
+    this.mode = options.mode === 'daily' ? 'daily' : 'level';
+    this.level = Number(options.level) || 0;
+    this.tierId = clampTier(options.tierId);
+    this.questions = options.questions.slice();
+    this.index = 0;
+    this.correct = 0;
+    this.combo = 0;
+    this.bestCombo = 0;
+    this.wrong = [];
+    this.answers = [];
+    this.finished = false;
+  }
+
+  Game.prototype.current = function () {
+    return this.questions[this.index] || null;
+  };
+
+  Game.prototype.total = function () { return this.questions.length; };
+
+  Game.prototype.submit = function (value) {
+    if (this.finished) return { ok: false, done: true };
+    var q = this.current();
+    if (!q) return { ok: false, done: true };
+    var num = Number(value);
+    var correct = Number.isInteger(num) && num === q.answer;
+    this.answers.push({ expr: q.expr, answer: q.answer, given: Number.isFinite(num) ? num : null, correct: correct });
+    if (correct) {
+      this.correct += 1;
+      this.combo += 1;
+      this.bestCombo = Math.max(this.bestCombo, this.combo);
+    } else {
+      this.combo = 0;
+      this.wrong.push({ expr: q.expr, answer: q.answer, given: Number.isFinite(num) ? num : null });
+    }
+    this.index += 1;
+    if (this.index >= this.questions.length) this.finished = true;
+    return {
+      ok: true, correct: correct, expected: q.answer,
+      given: Number.isFinite(num) ? num : null, done: this.finished
+    };
+  };
+
+  Game.prototype.summary = function () {
+    var total = this.questions.length;
+    var rate = total ? this.correct / total : 0;
+    return {
+      mode: this.mode, level: this.level, tierId: this.tierId,
+      total: total, correct: this.correct, rate: rate,
+      passed: rate >= CONFIG.PASS_RATE,
+      stars: rate >= 1 ? 3 : (rate >= CONFIG.PASS_RATE ? 2 : 0),
+      wrong: this.wrong.slice(),
+      bestCombo: this.bestCombo
+    };
+  };
+
+  /* ---------------------------------------------------------------- 进度结算 */
+  var Progress = {
+    /**
+     * 把一局结果写进学生进度。
+     * 返回 { coins, firstClear, stars, dailyStreak, cleared, alreadyRewarded }
+     */
+    apply: function (store, userId, summary) {
+      var p = store.progressOf(userId);
+      var result = { coins: 0, firstClear: false, stars: 0, cleared: p.cleared, dailyStreak: p.daily.streak, alreadyRewarded: false };
+      p.totals.answered += summary.total;
+      p.totals.correct += summary.correct;
+
+      if (summary.mode === 'level') {
+        if (summary.passed) {
+          if (summary.level > p.cleared) {
+            p.cleared = Math.min(CONFIG.LEVEL_COUNT, summary.level);
+          }
+          var best = Math.max(p.stars[summary.level] || 0, summary.stars);
+          p.stars[summary.level] = best;
+          result.stars = best;
+          if (!p.rewarded[summary.level]) {
+            p.rewarded[summary.level] = true;
+            p.coins += CONFIG.LEVEL_REWARD;
+            result.coins = CONFIG.LEVEL_REWARD;
+            result.firstClear = true;
+          } else {
+            result.alreadyRewarded = true;
+          }
         }
-        updateUI();
+        result.cleared = p.cleared;
+      } else {
+        if (summary.passed) {
+          var today = todayStr();
+          if (p.daily.doneDate !== today) {
+            p.daily.doneDate = today;
+            p.daily.streak = p.daily.streak > 0 && p.daily.lastDone === dateOffsetStr(-1) ? p.daily.streak + 1 : 1;
+            p.daily.lastDone = today;
+            p.coins += CONFIG.DAILY_REWARD;
+            result.coins = CONFIG.DAILY_REWARD;
+            result.firstClear = true;
+            result.dailyStreak = p.daily.streak;
+          } else {
+            result.alreadyRewarded = true;
+            result.dailyStreak = p.daily.streak;
+          }
+        }
+        p.daily.correct = summary.correct;
+        p.daily.total = summary.total;
+      }
 
-        // 页面切换控制
-        function showScreen(screenId) {
-            ['screen-home', 'screen-game', 'screen-result', 'screen-shop'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
+      p.history.unshift({
+        at: Date.now(), mode: summary.mode, level: summary.level,
+        correct: summary.correct, total: summary.total, rate: summary.rate,
+        passed: summary.passed, coins: result.coins
+      });
+      if (p.history.length > CONFIG.HISTORY_LIMIT) p.history.length = CONFIG.HISTORY_LIMIT;
+
+      result.coins_total = p.coins;
+      store.save();
+      return result;
+    },
+
+    todayDone: function (store, userId) {
+      return store.progressOf(userId).daily.doneDate === todayStr();
+    },
+
+    nextLevel: function (store, userId) {
+      var p = store.progressOf(userId);
+      return Math.min(CONFIG.LEVEL_COUNT, p.cleared + 1);
+    },
+
+    accuracy: function (store, userId) {
+      var p = store.progressOf(userId);
+      return p.totals.answered ? p.totals.correct / p.totals.answered : 0;
+    },
+
+    starCount: function (store, userId) {
+      var p = store.progressOf(userId);
+      var sum = 0;
+      for (var k in p.stars) if (Object.prototype.hasOwnProperty.call(p.stars, k)) sum += p.stars[k];
+      return sum;
+    },
+
+    reset: function (store, userId) {
+      store.db.progress[userId] = blankProgress();
+      store.save();
+    }
+  };
+
+  /* ---------------------------------------------------------------- 商店 */
+  var Shop = {
+    catalog: function (store) { return store.db.rewards.slice(); },
+
+    findReward: function (store, id) {
+      var list = store.db.rewards;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    },
+
+    pending: function (store, userId) {
+      return store.progressOf(userId).redemptions.filter(function (r) { return r.status === 'pending'; });
+    },
+
+    buy: function (store, userId, rewardId) {
+      var p = store.progressOf(userId);
+      var reward = Shop.findReward(store, rewardId);
+      if (!reward) return { ok: false, error: '这个奖励已经下架了' };
+      if (p.coins < reward.cost) return { ok: false, error: '金币还不够，再闯几关吧' };
+      p.coins -= reward.cost;
+      p.redemptions.unshift({
+        id: uid('rd'), rewardId: reward.id, emoji: reward.emoji, name: reward.name,
+        cost: reward.cost, at: Date.now(), status: 'pending', fulfilledAt: 0
+      });
+      store.save();
+      return { ok: true, coins: p.coins, redemption: p.redemptions[0] };
+    },
+
+    fulfil: function (store, userId, redemptionId) {
+      var p = store.progressOf(userId);
+      for (var i = 0; i < p.redemptions.length; i++) {
+        if (p.redemptions[i].id === redemptionId) {
+          p.redemptions[i].status = 'done';
+          p.redemptions[i].fulfilledAt = Date.now();
+          store.save();
+          return { ok: true };
+        }
+      }
+      return { ok: false, error: '找不到这条兑换记录' };
+    },
+
+    saveReward: function (store, reward) {
+      var name = String(reward.name || '').trim();
+      var cost = Math.round(Number(reward.cost));
+      var desc = String(reward.desc || '').trim();
+      var emoji = String(reward.emoji || '🎁').trim().slice(0, 4) || '🎁';
+      if (!name || name.length > 16) return { ok: false, error: '奖励名称请填 1~16 个字' };
+      if (!Number.isFinite(cost) || cost < 1 || cost > 9999) return { ok: false, error: '金币数量请填 1~9999' };
+      if (desc.length > 40) return { ok: false, error: '说明最多 40 个字' };
+      var list = store.db.rewards;
+      if (reward.id) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === reward.id) {
+            list[i].emoji = emoji; list[i].name = name; list[i].cost = cost; list[i].desc = desc;
+            store.save();
+            return { ok: true, reward: list[i] };
+          }
+        }
+        return { ok: false, error: '找不到这个奖励' };
+      }
+      var item = { id: uid('rw'), emoji: emoji, name: name, cost: cost, desc: desc };
+      list.push(item);
+      store.save();
+      return { ok: true, reward: item };
+    },
+
+    removeReward: function (store, rewardId) {
+      var list = store.db.rewards;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === rewardId) { list.splice(i, 1); store.save(); return { ok: true }; }
+      }
+      return { ok: false, error: '找不到这个奖励' };
+    }
+  };
+
+  /* ---------------------------------------------------------------- 导出 */
+  var API = {
+    CONFIG: CONFIG,
+    TIERS: TIERS,
+    Store: Store,
+    Auth: Auth,
+    Game: Game,
+    Progress: Progress,
+    Shop: Shop,
+    QuestionGenerator: QuestionGenerator,
+    memoryStorage: memoryStorage,
+    tierForLevel: tierForLevel,
+    tierForDaily: tierForDaily,
+    clampTier: clampTier,
+    renderTree: renderTree,
+    evalTree: evalTree,
+    parseExpression: parseExpression,
+    hashPass: hashPass,
+    todayStr: todayStr,
+    dateOffsetStr: dateOffsetStr,
+    uid: uid,
+    blankDB: blankDB,
+    blankProgress: blankProgress,
+    defaultRewards: defaultRewards
+  };
+
+  global.CodeKids = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+/* ===== CORE END ===== */
+</script>
+
+<script>
+/* ============================================================================
+   界面层：屏幕切换、首页/关卡/答题/结算/商店/家长中心、音效与彩带
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var CK = window.CodeKids;
+  var CONFIG = CK.CONFIG;
+  var $ = function (sel) { return document.querySelector(sel); };
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  var AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🐵', '🦄', '🐧', '🐰', '🐻', '🦁', '🐳'];
+  var EMOJIS = ['🎁', '🍦', '🎬', '🎫', '🧸', '📚', '🎮', '🍭', '🚲', '⚽', '🎨', '🧩', '🍫', '🏊', '🎪', '🐶'];
+
+  var state = {
+    storage: null,
+    store: null,
+    user: null,
+    roleTab: 'student',
+    authMode: 'login',
+    game: null,
+    input: '',
+    locked: false,
+    sound: true,
+    parentTab: 'overview',
+    parentStudentId: null,
+    modal: null
+  };
+
+  /* ------------------------------------------------------------ 存储兜底 */
+  function safeStorage() {
+    try {
+      var t = '__ck_probe__';
+      window.localStorage.setItem(t, '1');
+      window.localStorage.removeItem(t);
+      return window.localStorage;
+    } catch (e) {
+      return CK.memoryStorage();
+    }
+  }
+
+  /* ------------------------------------------------------------ 小工具 */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function avatarFor(user) {
+    var h = 0, s = String(user.username || 'x');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return AVATARS[h % AVATARS.length];
+  }
+  function pct(v) { return Math.round(v * 100) + '%'; }
+  function starsText(n) {
+    var out = '';
+    for (var i = 0; i < 3; i++) out += i < n ? '⭐' : '☆';
+    return out;
+  }
+  function timeText(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+           String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function showScreen(name) {
+    $$('.screen').forEach(function (el) { el.classList.remove('active'); });
+    var target = $('#scr-' + name);
+    if (target) target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var box = $('#toast');
+    box.textContent = msg;
+    box.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.className = 'toast'; }, 2600);
+  }
+
+  /* ------------------------------------------------------------ 音效 */
+  var audioCtx = null;
+  function sfx(kind) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var seq = kind === 'good' ? [680, 900]
+        : kind === 'bad' ? [200, 160]
+        : kind === 'win' ? [523, 659, 784, 1047]
+        : kind === 'tap' ? [520]
+        : [440];
+      var now = audioCtx.currentTime;
+      seq.forEach(function (f, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = kind === 'bad' ? 'triangle' : 'sine';
+        osc.frequency.value = f;
+        var t0 = now + i * 0.085;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(kind === 'tap' ? 0.05 : 0.13, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + 0.22);
+      });
+    } catch (e) { /* 静默失败 */ }
+  }
+
+  /* ------------------------------------------------------------ 彩带 */
+  var fxCanvas, fxCtx, fxParts = [], fxRaf = 0;
+  function initFx() {
+    fxCanvas = $('#fx');
+    fxCtx = fxCanvas.getContext('2d');
+    resizeFx();
+    window.addEventListener('resize', resizeFx);
+  }
+  function resizeFx() {
+    if (!fxCanvas) return;
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+  function burst(count, opts) {
+    opts = opts || {};
+    var colors = ['#FFC53D', '#FF7B93', '#45C4F5', '#A78BFA', '#2FD3A0', '#FF9A1F'];
+    var ox = opts.x != null ? opts.x : window.innerWidth / 2;
+    var oy = opts.y != null ? opts.y : window.innerHeight * 0.42;
+    for (var i = 0; i < count; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * (opts.spread || 2.2);
+      var sp = 5 + Math.random() * 9;
+      fxParts.push({
+        x: ox, y: oy,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        g: 0.26 + Math.random() * 0.12,
+        size: 4 + Math.random() * 7,
+        color: colors[(Math.random() * colors.length) | 0],
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+        life: 1
+      });
+    }
+    if (!fxRaf) fxRaf = requestAnimationFrame(stepFx);
+  }
+  function stepFx() {
+    if (!fxCtx) return;
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    var alive = 0;
+    for (var i = 0; i < fxParts.length; i++) {
+      var p = fxParts[i];
+      if (p.life <= 0) continue;
+      p.vy += p.g; p.vx *= 0.995;
+      p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= 0.008;
+      if (p.life > 0 && p.y < fxCanvas.height + 30) {
+        alive++;
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.66);
+        fxCtx.restore();
+      } else {
+        p.life = 0;
+      }
+    }
+    fxParts = fxParts.filter(function (p) { return p.life > 0; });
+    if (alive > 0) { fxRaf = requestAnimationFrame(stepFx); }
+    else { fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); fxRaf = 0; }
+  }
+
+  /* ------------------------------------------------------------ 弹窗 */
+  function openModal(opts) {
+    $('#modal-title').textContent = opts.title || '提示';
+    $('#modal-desc').textContent = opts.desc || '';
+    $('#modal-body').innerHTML = opts.body || '';
+    var actions = $('#modal-actions');
+    actions.innerHTML = '';
+    (opts.actions || [{ label: '知道了', cls: 'btn-mint', onClick: closeModal }]).forEach(function (a) {
+      var b = document.createElement('button');
+      b.className = 'btn ' + (a.cls || 'btn-ghost');
+      b.type = 'button';
+      b.textContent = a.label;
+      b.addEventListener('click', function () {
+        if (a.onClick) a.onClick();
+      });
+      actions.appendChild(b);
+    });
+    $('#modal-mask').classList.add('show');
+    if (opts.onMount) opts.onMount();
+  }
+  function closeModal() {
+    $('#modal-mask').classList.remove('show');
+    state.modal = null;
+  }
+  function confirmModal(title, desc, okLabel, onOk) {
+    openModal({
+      title: title, desc: desc,
+      actions: [
+        { label: '取消', cls: 'btn-ghost', onClick: closeModal },
+        { label: okLabel || '确定', cls: 'btn-coral', onClick: function () { closeModal(); onOk(); } }
+      ]
+    });
+  }
+
+  /* ------------------------------------------------------------ 登录 / 注册 */
+  function setAuthMode(mode) {
+    state.authMode = mode;
+    var isReg = mode === 'register';
+    $('#login-form').classList.toggle('hidden', isReg);
+    $('#reg-form').classList.toggle('hidden', !isReg);
+    $('#btn-login').classList.toggle('hidden', isReg);
+    $('#login-title').textContent = isReg
+      ? (state.roleTab === 'parent' ? '创建家长账号' : '创建小探险家账号')
+      : (state.roleTab === 'parent' ? '家长，欢迎回来！' : '欢迎回来，小小探险家！');
+    $('#login-switch-text').textContent = isReg ? '已经有账号了？' : '还没有账号？';
+    $('#login-switch-text').nextElementSibling.textContent = isReg ? '去登录' : '注册新账号';
+    $('#reg-child-wrap').classList.toggle('hidden', state.roleTab !== 'parent');
+    clearErrors();
+  }
+  function setRoleTab(role) {
+    state.roleTab = role;
+    $$('#login-role-tabs .role-tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.role === role);
+    });
+    setAuthMode(state.authMode);
+  }
+  function clearErrors() {
+    $('#login-error').textContent = '';
+    $('#reg-error').textContent = '';
+  }
+
+  function afterLogin(user) {
+    state.user = user;
+    state.store.setSession(user.id);
+    state.input = '';
+    if (user.role === 'parent') {
+      var target = user.childUsername ? state.store.userByName(user.childUsername) : null;
+      state.parentStudentId = target ? target.id : (state.store.students()[0] || {}).id || null;
+      showScreen('parent');
+      renderParent();
+    } else {
+      showScreen('home');
+      renderHome();
+    }
+  }
+
+  function doLogout() {
+    state.store.clearSession();
+    state.user = null;
+    state.game = null;
+    showScreen('login');
+    setAuthMode('login');
+    toast('已退出登录');
+  }
+
+  /* ------------------------------------------------------------ 演示账号 */
+  function ensureDemo(role) {
+    if (role === 'parent') ensureDemo('student');
+    var username = role === 'student' ? 'xiaoming' : 'jiazhang';
+    var user = state.store.userByName(username);
+    if (user) return user;
+    var res = CK.Auth.register(state.store, {
+      role: role,
+      nickname: role === 'student' ? '小明' : '小明妈妈',
+      username: username,
+      password: '1234',
+      childUsername: role === 'parent' ? 'xiaoming' : ''
+    });
+    if (!res.ok) { toast(res.error, 'bad'); return null; }
+    if (role === 'student') seedDemoProgress(res.user.id);
+    return res.user;
+  }
+
+  function seedDemoProgress(userId) {
+    var p = state.store.progressOf(userId);
+    p.coins = 260;
+    p.cleared = 5;
+    p.stars = { 1: 3, 2: 3, 3: 2, 4: 2, 5: 3 };
+    p.rewarded = { 1: true, 2: true, 3: true, 4: true, 5: true };
+    p.totals = { answered: 96, correct: 84 };
+    p.daily = { doneDate: '', lastDone: CK.dateOffsetStr(-1), streak: 2, correct: 17, total: 20 };
+    var now = Date.now();
+    p.history = [
+      { at: now - 3600e3, mode: 'level', level: 5, correct: 9, total: 10, rate: 0.9, passed: true, coins: 20 },
+      { at: now - 7200e3, mode: 'daily', level: 0, correct: 18, total: 20, rate: 0.9, passed: true, coins: 30 },
+      { at: now - 86400e3, mode: 'level', level: 4, correct: 10, total: 10, rate: 1, passed: true, coins: 20 }
+    ];
+    p.redemptions = [{
+      id: CK.uid('rd'), rewardId: 'rw_ice', emoji: '🍦', name: '一支冰淇淋',
+      cost: 80, at: now - 86400e3, status: 'pending', fulfilledAt: 0
+    }];
+    state.store.save();
+  }
+
+  /* ------------------------------------------------------------ 首页 */
+  function renderHome() {
+    var user = state.user;
+    var p = state.store.progressOf(user.id);
+    var pending = CK.Shop.pending(state.store, user.id).length;
+    var stars = CK.Progress.starCount(state.store, user.id);
+    var todayDone = CK.Progress.todayDone(state.store, user.id);
+
+    $('#home-avatar').textContent = avatarFor(user);
+    $('#home-name').textContent = user.nickname;
+    $('#home-sub').textContent = '已通关 ' + p.cleared + ' / ' + CONFIG.LEVEL_COUNT +
+      ' 关 · 总星 ' + stars + ' ⭐';
+    $('#home-coins').textContent = p.coins;
+    $('#home-vouchers').textContent = pending;
+
+    var levelPct = Math.round(p.cleared / CONFIG.LEVEL_COUNT * 100);
+    $('#level-fill').style.width = levelPct + '%';
+    $('#level-count').textContent = p.cleared + ' / ' + CONFIG.LEVEL_COUNT + ' 关';
+    $('#level-star-total').textContent = '⭐ ' + stars;
+    $('#level-cta').textContent = p.cleared >= CONFIG.LEVEL_COUNT
+      ? '全部通关啦，去复习吧 🎉'
+      : '继续第 ' + (p.cleared + 1) + ' 关 →';
+
+    $('#daily-fill').style.width = todayDone ? '100%' : '0%';
+    $('#daily-meta').textContent = todayDone
+      ? '今天已完成 ' + (p.daily.total ? pct(p.daily.correct / p.daily.total) : '')
+      : '今天还没做';
+    $('#daily-streak').textContent = '🔥 ' + (p.daily.streak || 0) + ' 天';
+    $('#daily-cta').textContent = todayDone ? '再玩一次（无额外金币）' : '开始今日挑战 →';
+
+    if (todayDone) {
+      $('#daily-state-emoji').textContent = '🎉';
+      $('#daily-state-title').textContent = '今天已经完成啦';
+      $('#daily-state-sub').textContent = p.daily.total
+        ? '正确率 ' + pct(p.daily.correct / p.daily.total) + ' · 明天再来领金币'
+        : '明天再来领金币';
+    } else {
+      $('#daily-state-emoji').textContent = '🌤️';
+      $('#daily-state-title').textContent = p.daily.streak ? '连续打卡 ' + p.daily.streak + ' 天' : '还没有开始';
+      $('#daily-state-sub').textContent = '完成 ' + CONFIG.DAILY_QUESTIONS + ' 题并且正确率 90% 以上就能领金币';
+    }
+    $('#shop-sub').textContent = pending ? '有 ' + pending + ' 张兑换券等家长兑现' : '用金币兑换家长准备的好礼';
+    $('#home-answered').textContent = p.totals.answered;
+    $('#home-accuracy').textContent = p.totals.answered ? pct(CK.Progress.accuracy(state.store, user.id)) : '0%';
+    $('#home-pending').textContent = pending + ' 张';
+
+    renderLevels();
+  }
+
+  /* ------------------------------------------------------------ 关卡地图 */
+  function renderLevels() {
+    var p = state.store.progressOf(state.user.id);
+    var grid = $('#levels-grid');
+    grid.innerHTML = '';
+    $('#levels-star-total').textContent = CK.Progress.starCount(state.store, state.user.id);
+    for (var i = 1; i <= CONFIG.LEVEL_COUNT; i++) {
+      (function (n) {
+        var stars = p.stars[n] || 0;
+        var done = n <= p.cleared;
+        var current = n === p.cleared + 1;
+        var locked = n > p.cleared + 1;
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'level' + (done ? ' done' : '') + (locked ? ' locked' : '') + (current ? ' current' : '');
+        el.innerHTML = '<span class="num">' + n + '</span>' +
+          '<span class="stars">' + (locked ? '🔒' : starsText(stars)) + '</span>' +
+          (current ? '<span class="badge">👉</span>' : '');
+        el.addEventListener('click', function () {
+          if (locked) { toast('先通过第 ' + (n - 1) + ' 关才能解锁哦', 'bad'); return; }
+          startLevel(n);
+        });
+        grid.appendChild(el);
+      })(i);
+    }
+  }
+
+  /* ------------------------------------------------------------ 日常 */
+  function renderDaily() {
+    var p = state.store.progressOf(state.user.id);
+    var tierId = CK.tierForDaily(p.cleared);
+    var tier = CK.TIERS[tierId];
+    $('#daily-diff-name').textContent = '今天难度：' + tier.name;
+    var stars = '';
+    for (var i = 0; i < 5; i++) stars += i < tier.stars ? '★' : '☆';
+    $('#daily-diff-stars').textContent = stars;
+    $('#daily-diff-desc').textContent = tier.desc + '（根据已通关 ' + p.cleared + ' 关自动调整）';
+    $('#daily-count').textContent = CONFIG.DAILY_QUESTIONS;
+    $('#daily-reward').textContent = CONFIG.DAILY_REWARD;
+    $('#daily-streak-pill').textContent = '🔥 ' + (p.daily.streak || 0) + ' 天';
+    var done = CK.Progress.todayDone(state.store, state.user.id);
+    $('#daily-done-note').textContent = done ? '今天已经完成过啦，再玩一次不会重复发金币' : '';
+    $('#btn-daily-start').textContent = done ? '再玩一次 🔁' : '开始挑战 🚀';
+  }
+
+  /* ------------------------------------------------------------ 开始一局 */
+  var generator = new CK.QuestionGenerator();
+
+  function startLevel(level) {
+    var tierId = CK.tierForLevel(level);
+    state.game = new CK.Game({
+      mode: 'level', level: level, tierId: tierId,
+      questions: generator.makeSet(tierId, CONFIG.LEVEL_QUESTIONS)
+    });
+    state.input = '';
+    state.locked = false;
+    renderQuiz();
+    showScreen('quiz');
+    sfx('tap');
+  }
+
+  function startDaily() {
+    var p = state.store.progressOf(state.user.id);
+    var tierId = CK.tierForDaily(p.cleared);
+    state.game = new CK.Game({
+      mode: 'daily', level: 0, tierId: tierId,
+      questions: generator.makeSet(tierId, CONFIG.DAILY_QUESTIONS)
+    });
+    state.input = '';
+    state.locked = false;
+    renderQuiz();
+    showScreen('quiz');
+    sfx('tap');
+  }
+
+  function renderQuiz() {
+    var game = state.game;
+    var q = game.current();
+    if (!q) return;
+    $('#quiz-mode-label').textContent = game.mode === 'daily'
+      ? '每日挑战 · ' + CK.TIERS[game.tierId].name
+      : '闯关 · 第 ' + game.level + ' 关';
+    $('#q-tag').textContent = '第 ' + (game.index + 1) + ' / ' + game.total() + ' 题';
+    $('#q-expr').textContent = q.expr + ' =';
+    updateCombo();
+    renderDots();
+    setInput('');
+    $('#feedback').textContent = '';
+    $('#feedback').className = 'feedback';
+  }
+
+  function renderDots() {
+    var game = state.game;
+    var box = $('#quiz-dots');
+    box.innerHTML = '';
+    for (var i = 0; i < game.total(); i++) {
+      var dot = document.createElement('i');
+      if (i < game.answers.length) dot.className = game.answers[i].correct ? 'ok' : 'bad';
+      else if (i === game.index) dot.className = 'now';
+      box.appendChild(dot);
+    }
+  }
+
+  function updateCombo() {
+    var box = $('#quiz-combo');
+    var c = state.game ? state.game.combo : 0;
+    box.textContent = '🔥 连对 ' + c;
+    box.classList.toggle('on', c >= 2);
+  }
+
+  function setInput(value) {
+    state.input = value;
+    var box = $('#answer-box');
+    box.textContent = value === '' ? '?' : value;
+    box.className = 'answer-box' + (value === '' ? ' empty' : '');
+  }
+
+  function markAnswerBox(stateName) {
+    var box = $('#answer-box');
+    box.classList.remove('empty');
+    box.classList.add(stateName);
+  }
+
+  function typeDigit(d) {
+    if (state.locked) return;
+    if (state.input.length >= 3) return;
+    if (state.input === '' && d === '0') { setInput('0'); sfx('tap'); return; }
+    if (state.input === '0') { setInput(d); sfx('tap'); return; }
+    setInput(state.input + d);
+    sfx('tap');
+  }
+
+  function backspace() {
+    if (state.locked) return;
+    setInput(state.input.slice(0, -1));
+  }
+
+  function submitAnswer() {
+    if (state.locked || !state.game) return;
+    if (state.input === '') { toast('先输入答案哦～'); return; }
+    var value = parseInt(state.input, 10);
+    var res = state.game.submit(value);
+    if (!res.ok) return;
+    state.locked = true;
+    var box = $('#answer-box');
+    var fb = $('#feedback');
+    if (res.correct) {
+      markAnswerBox('good');
+      fb.textContent = state.game.combo >= 3 ? '太厉害了！连对 ' + state.game.combo + ' 题 🔥' : '答对啦！+1 ⭐';
+      fb.className = 'feedback good';
+      sfx('good');
+      if (state.game.combo >= 5) burst(18, { spread: 1.4 });
+    } else {
+      markAnswerBox('bad');
+      fb.textContent = '答错啦，正确答案是 ' + res.expected;
+      fb.className = 'feedback bad';
+      sfx('bad');
+    }
+    updateCombo();
+    renderDots();
+    setTimeout(function () {
+      state.locked = false;
+      if (res.done) finishGame();
+      else { renderQuiz(); }
+    }, res.correct ? 620 : 1150);
+  }
+
+  /* ------------------------------------------------------------ 结算 */
+  function finishGame() {
+    var summary = state.game.summary();
+    var applied = CK.Progress.apply(state.store, state.user.id, summary);
+    renderResult(summary, applied);
+    showScreen('result');
+    if (summary.passed && applied.firstClear) {
+      burst(46, { x: window.innerWidth * 0.16, y: window.innerHeight * 0.3, spread: 1.5 });
+      burst(46, { x: window.innerWidth * 0.84, y: window.innerHeight * 0.3, spread: 1.5 });
+      setTimeout(function () {
+        burst(36, { x: window.innerWidth * 0.5, y: window.innerHeight * 0.12, spread: 2.0 });
+      }, 360);
+      sfx('win');
+    } else if (summary.passed) {
+      sfx('good');
+    } else {
+      sfx('bad');
+    }
+    renderHome();
+  }
+
+  function renderResult(summary, applied) {
+    var isLevel = summary.mode === 'level';
+    var emoji = summary.passed ? (summary.stars >= 3 ? '🏆' : '🎉') : '💪';
+    var title = summary.passed
+      ? (isLevel ? '闯关成功！' : '今天的挑战完成啦！')
+      : (isLevel ? '差一点点就过关了' : '再算仔细一点就好啦');
+    var sub = '';
+    if (isLevel) {
+      if (summary.passed) {
+        sub = applied.firstClear
+          ? '第 ' + summary.level + ' 关通关，解锁了第 ' + Math.min(CONFIG.LEVEL_COUNT, summary.level + 1) + ' 关'
+          : '第 ' + summary.level + ' 关又练了一遍，星星更亮啦';
+      } else {
+        sub = '答对 ' + summary.correct + ' / ' + summary.total + ' 题，达到 90% 才能过关哦';
+      }
+    } else {
+      sub = summary.passed ? '每天坚持一点点，就会越来越厉害' : '今天的金币先存着，明天再来';
+    }
+    $('#res-emoji').textContent = emoji;
+    $('#res-title').textContent = title;
+    $('#res-sub').textContent = sub;
+
+    var starBox = $('#res-stars');
+    starBox.innerHTML = '';
+    var starCount = summary.passed ? summary.stars : 0;
+    for (var i = 0; i < 3; i++) {
+      var s = document.createElement('span');
+      s.textContent = i < starCount ? '⭐' : '☆';
+      s.style.animationDelay = (i * 0.14 + 0.08) + 's';
+      starBox.appendChild(s);
+    }
+
+    $('#res-total').textContent = summary.total;
+    $('#res-correct').textContent = summary.correct;
+    $('#res-rate').textContent = pct(summary.rate);
+    $('#res-reward').textContent = '+' + applied.coins + ' 🪙';
+
+    var note = '';
+    if (applied.firstClear) note = isLevel ? '首次通关奖励已发放 🎉' : '今日金币奖励已发放 🎉';
+    else if (applied.alreadyRewarded) note = isLevel ? '这一关的金币奖励之前已经领过啦，重玩不加金币' : '今天已经领过日常金币啦，重玩不加金币';
+    else note = '正确率达到 90% 才能拿到金币哦';
+    $('#res-reward-note').textContent = note;
+
+    var review = $('#res-review');
+    var list = $('#res-review-list');
+    list.innerHTML = '';
+    if (summary.wrong.length) {
+      review.classList.remove('hidden');
+      summary.wrong.forEach(function (w) {
+        var row = document.createElement('div');
+        row.className = 'review-item';
+        row.innerHTML = '<span class="q">' + esc(w.expr) + ' = ' +
+          '<b class="a">' + w.answer + '</b>' +
+          '<span class="u">你的答案：' + (w.given == null ? '空' : w.given) + '</span></span>';
+        list.appendChild(row);
+      });
+    } else {
+      review.classList.add('hidden');
+    }
+
+    var nextBtn = $('#btn-res-next');
+    var canNext = isLevel && summary.passed && summary.level < CONFIG.LEVEL_COUNT;
+    nextBtn.classList.toggle('hidden', !canNext);
+    nextBtn.textContent = '第 ' + (summary.level + 1) + ' 关 →';
+    $('#btn-res-retry').textContent = isLevel ? '🔁 再练一次' : '🔁 再玩一次';
+    state.lastSummary = summary;
+  }
+
+  /* ------------------------------------------------------------ 商店 */
+  function renderShop() {
+    var user = state.user;
+    var p = state.store.progressOf(user.id);
+    var catalog = CK.Shop.catalog(state.store);
+    var pending = CK.Shop.pending(state.store, user.id);
+    $('#shop-coins').textContent = p.coins;
+    $('#shop-pending').textContent = pending.length;
+
+    var grid = $('#shop-grid');
+    grid.innerHTML = '';
+    if (!catalog.length) {
+      grid.innerHTML = '<div class="shop-empty">家长还没有上架奖励，等家长在「家长中心」里添加吧～</div>';
+      return;
+    }
+    catalog.forEach(function (item) {
+      var hasPending = pending.some(function (r) { return r.rewardId === item.id; });
+      var afford = p.coins >= item.cost;
+      var card = document.createElement('div');
+      card.className = 'reward-item' + (hasPending ? ' owned' : '');
+      card.innerHTML =
+        '<div class="emoji">' + esc(item.emoji) + '</div>' +
+        '<div class="name">' + esc(item.name) + '</div>' +
+        '<div class="desc">' + esc(item.desc || '') + '</div>' +
+        '<div class="cost">🪙 ' + item.cost + ' 金币</div>';
+      var buy = document.createElement('button');
+      buy.className = 'btn ' + (hasPending ? 'btn-ghost' : 'btn-primary') + ' buy btn-block';
+      buy.textContent = hasPending ? '已兑换 · 等家长兑现' : (afford ? '立即兑换' : '金币还不够');
+      buy.disabled = hasPending || !afford;
+      buy.addEventListener('click', function () {
+        confirmModal('兑换「' + item.name + '」？', '会花费 ' + item.cost + ' 金币，兑换后请找家长兑现。', '确认兑换', function () {
+          var res = CK.Shop.buy(state.store, user.id, item.id);
+          if (!res.ok) { toast(res.error, 'bad'); return; }
+          toast('兑换成功！已经通知家长啦 🎉', 'good');
+          burst(40, { y: window.innerHeight * 0.55 });
+          sfx('win');
+          renderShop();
+          renderHome();
+        });
+      });
+      card.appendChild(buy);
+      grid.appendChild(card);
+    });
+  }
+
+  /* ------------------------------------------------------------ 家长中心 */
+  function parentStudent() {
+    if (!state.parentStudentId) return null;
+    var u = state.store.userById(state.parentStudentId);
+    return u && u.role === 'student' ? u : null;
+  }
+
+  function renderParent() {
+    var parent = state.user;
+    $('#parent-name').textContent = parent.nickname;
+    var students = state.store.students();
+    var chips = $('#parent-students');
+    chips.innerHTML = '';
+    $('#parent-sub').textContent = students.length
+      ? '共 ' + students.length + ' 个学生账号 · 管理奖励与兑换'
+      : '还没有学生账号';
+
+    students.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'switch-chip' + (s.id === state.parentStudentId ? ' active' : '');
+      b.innerHTML = '<span class="av">' + avatarFor(s) + '</span>' + esc(s.nickname);
+      b.addEventListener('click', function () {
+        state.parentStudentId = s.id;
+        renderParent();
+      });
+      chips.appendChild(b);
+    });
+
+    var student = parentStudent();
+    if (!student) {
+      $('#p-stats').innerHTML = '<div class="shop-empty">还没有学生注册。让小朋友在登录页注册一个学生账号，这里就能看到他的学习情况啦。</div>';
+      $('#p-progress-text').textContent = '0 / ' + CONFIG.LEVEL_COUNT + ' 关';
+      $('#p-progress-bar').style.width = '0%';
+      $('#p-history').innerHTML = '';
+      $('#p-redeem-list').innerHTML = '<div class="shop-empty">暂无兑换记录</div>';
+      $('#p-pending-count').textContent = '0 张';
+      renderRewardList();
+      return;
+    }
+
+    var p = state.store.progressOf(student.id);
+    var stars = CK.Progress.starCount(state.store, student.id);
+    var acc = CK.Progress.accuracy(state.store, student.id);
+    var pending = CK.Shop.pending(state.store, student.id);
+
+    $('#p-stats').innerHTML = [
+      ['🪙', p.coins, '金币'],
+      ['🗺️', p.cleared + '/' + CONFIG.LEVEL_COUNT, '已通关'],
+      ['⭐', stars, '总星星'],
+      ['🎯', pct(acc), '总正确率']
+    ].map(function (row) {
+      return '<div class="stat"><div class="v">' + row[0] + ' ' + esc(row[1]) + '</div><div class="k">' + row[2] + '</div></div>';
+    }).join('');
+
+    $('#p-progress-text').textContent = p.cleared + ' / ' + CONFIG.LEVEL_COUNT + ' 关';
+    $('#p-progress-bar').style.width = Math.round(p.cleared / CONFIG.LEVEL_COUNT * 100) + '%';
+
+    var history = $('#p-history');
+    history.innerHTML = '';
+    if (!p.history.length) {
+      history.innerHTML = '<div class="shop-empty" style="padding:16px">还没有练习记录</div>';
+    } else {
+      p.history.slice(0, 8).forEach(function (h) {
+        var row = document.createElement('div');
+        row.className = 'list-row';
+        var title = h.mode === 'level' ? ('闯关 · 第 ' + h.level + ' 关') : '每日挑战';
+        row.innerHTML =
+          '<div class="e">' + (h.passed ? '✅' : '💪') + '</div>' +
+          '<div><div class="t">' + title + ' · ' + pct(h.rate) + '</div>' +
+          '<div class="d">' + timeText(h.at) + ' · 答对 ' + h.correct + '/' + h.total + '</div></div>' +
+          '<div class="right"><span class="tag ' + (h.coins ? 'tag-done' : 'tag-pending') + '">' +
+          (h.coins ? '+' + h.coins + ' 🪙' : '无金币') + '</span></div>';
+        history.appendChild(row);
+      });
+    }
+
+    var redeemList = $('#p-redeem-list');
+    redeemList.innerHTML = '';
+    if (!pending.length) {
+      redeemList.innerHTML = '<div class="shop-empty" style="padding:16px">暂时没有待兑现的奖励</div>';
+    } else {
+      pending.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'list-row';
+        row.innerHTML = '<div class="e">' + esc(r.emoji) + '</div>' +
+          '<div><div class="t">' + esc(r.name) + '</div>' +
+          '<div class="d">' + timeText(r.at) + ' 兑换 · ' + r.cost + ' 金币</div></div>' +
+          '<div class="right"><span class="tag tag-pending">待兑现</span></div>';
+        var btn = document.createElement('button');
+        btn.className = 'mini-btn';
+        btn.textContent = '已兑现';
+        btn.addEventListener('click', function () {
+          CK.Shop.fulfil(state.store, student.id, r.id);
+          toast('已标记为兑现，孩子可以收到奖励啦 🎁', 'good');
+          renderParent();
+          renderHome();
+        });
+        row.querySelector('.right').appendChild(btn);
+        redeemList.appendChild(row);
+      });
+    }
+    $('#p-pending-count').textContent = pending.length + ' 张';
+    renderRewardList();
+  }
+
+  function renderRewardList() {
+    var list = $('#p-reward-list');
+    var catalog = CK.Shop.catalog(state.store);
+    list.innerHTML = '';
+    if (!catalog.length) {
+      list.innerHTML = '<div class="shop-empty" style="padding:16px">还没有奖励，点下面的按钮添加一个吧</div>';
+      return;
+    }
+    catalog.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div class="e">' + esc(item.emoji) + '</div>' +
+        '<div><div class="t">' + esc(item.name) + '</div>' +
+        '<div class="d">' + esc(item.desc || '') + ' · ' + item.cost + ' 金币</div></div>' +
+        '<div class="right"></div>';
+      var right = row.querySelector('.right');
+      var edit = document.createElement('button');
+      edit.className = 'mini-btn';
+      edit.textContent = '编辑';
+      edit.addEventListener('click', function () { openRewardModal(item); });
+      var del = document.createElement('button');
+      del.className = 'mini-btn danger';
+      del.textContent = '删除';
+      del.addEventListener('click', function () {
+        confirmModal('删除「' + item.name + '」？', '删除后学生就兑换不到这个奖励了，历史兑换记录不受影响。', '删除', function () {
+          CK.Shop.removeReward(state.store, item.id);
+          toast('已删除');
+          renderRewardList();
+        });
+      });
+      right.appendChild(edit); right.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function openRewardModal(reward) {
+    var editing = reward || null;
+    var chosen = editing ? editing.emoji : '🎁';
+    var body = '' +
+      '<div class="field"><label>奖励图标</label><div class="emoji-picker" id="m-emoji">' +
+      EMOJIS.map(function (e) {
+        return '<button type="button" data-emoji="' + e + '" class="' + (e === chosen ? 'active' : '') + '">' + e + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="field"><label>奖励名称</label><input id="m-name" maxlength="16" value="' + esc(editing ? editing.name : '') + '" placeholder="例如：看一集动画片"></div>' +
+      '<div class="field"><label>需要多少金币</label><input id="m-cost" type="number" min="1" max="9999" value="' + (editing ? editing.cost : 100) + '"></div>' +
+      '<div class="field"><label>说明（选填）</label><input id="m-desc" maxlength="40" value="' + esc(editing ? editing.desc : '') + '" placeholder="例如：周末兑现"></div>';
+
+    openModal({
+      title: editing ? '编辑奖励' : '添加奖励',
+      desc: '学生用金币兑换后，会出现在「兑换记录」里等你兑现。',
+      body: body,
+      onMount: function () {
+        $$('#m-emoji button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            chosen = b.dataset.emoji;
+            $$('#m-emoji button').forEach(function (x) { x.classList.toggle('active', x === b); });
+          });
+        });
+        setTimeout(function () { var el = $('#m-name'); if (el) el.focus(); }, 60);
+      },
+      actions: [
+        { label: '取消', cls: 'btn-ghost', onClick: closeModal },
+        {
+          label: '保存', cls: 'btn-mint', onClick: function () {
+            var res = CK.Shop.saveReward(state.store, {
+              id: editing ? editing.id : '',
+              emoji: chosen,
+              name: $('#m-name').value,
+              cost: $('#m-cost').value,
+              desc: $('#m-desc').value
             });
-            document.getElementById(screenId).classList.remove('hidden');
+            if (!res.ok) { toast(res.error, 'bad'); return; }
+            closeModal();
+            toast(editing ? '奖励已更新' : '新奖励上架啦 🎁', 'good');
+            renderRewardList();
+          }
         }
+      ]
+    });
+  }
 
-        function goHome() {
-            updateUI();
-            showScreen('screen-home');
-        }
+  /* ------------------------------------------------------------ 事件绑定 */
+  function bindEvents() {
+    /* 登录页 */
+    $$('#login-role-tabs .role-tab').forEach(function (b) {
+      b.addEventListener('click', function () { setRoleTab(b.dataset.role); });
+    });
+    $('#to-register').addEventListener('click', function () {
+      setAuthMode(state.authMode === 'login' ? 'register' : 'login');
+    });
+    $('#login-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var res = CK.Auth.login(state.store, {
+        role: state.roleTab,
+        username: $('#login-user').value,
+        password: $('#login-pass').value
+      });
+      if (!res.ok) { $('#login-error').textContent = res.error; sfx('bad'); return; }
+      $('#login-error').textContent = '';
+      toast('欢迎回来，' + res.user.nickname + '！', 'good');
+      sfx('good');
+      afterLogin(res.user);
+    });
+    $('#reg-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if ($('#reg-pass').value !== $('#reg-pass2').value) {
+        $('#reg-error').textContent = '两次输入的密码不一样'; return;
+      }
+      var res = CK.Auth.register(state.store, {
+        role: state.roleTab,
+        nickname: $('#reg-nick').value,
+        username: $('#reg-user').value,
+        password: $('#reg-pass').value,
+        childUsername: $('#reg-child').value
+      });
+      if (!res.ok) { $('#reg-error').textContent = res.error; sfx('bad'); return; }
+      $('#reg-error').textContent = '';
+      toast('注册成功，开始冒险吧！', 'good');
+      sfx('win');
+      afterLogin(res.user);
+    });
+    $$('[data-demo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var user = ensureDemo(b.dataset.demo);
+        if (!user) return;
+        toast('已进入' + (b.dataset.demo === 'student' ? '学生' : '家长') + '演示账号', 'good');
+        afterLogin(user);
+      });
+    });
 
-        function openShop() {
-            updateUI();
-            showScreen('screen-shop');
-        }
+    /* 首页 */
+    $('#btn-level').addEventListener('click', function () {
+      renderLevels();
+      showScreen('levels');
+    });
+    $('#btn-daily').addEventListener('click', function () {
+      renderDaily();
+      showScreen('daily');
+    });
+    $('#btn-shop').addEventListener('click', function () {
+      renderShop();
+      showScreen('shop');
+    });
+    $('#btn-sound').addEventListener('click', function () {
+      state.sound = !state.sound;
+      $('#btn-sound').textContent = state.sound ? '🔊' : '🔇';
+      if (state.sound) sfx('tap');
+    });
+    $('#btn-logout').addEventListener('click', doLogout);
 
-        // 游戏运行时状态变量
-        let currentGame = {
-            difficulty: 'easy',
-            totalQ: 30,
-            rewardCoins: 10,
-            currentIndex: 0,
-            correctCount: 0,
-            currentAns: 0,
-            currentExprStr: ''
-        };
+    /* 关卡 / 日常 */
+    $('#btn-levels-back').addEventListener('click', function () { showScreen('home'); });
+    $('#btn-daily-back').addEventListener('click', function () { showScreen('home'); });
+    $('#btn-daily-start').addEventListener('click', startDaily);
 
-        const configMap = {
-            easy: { name: '简单', count: 30, reward: 10 },
-            medium: { name: '中等', count: 60, reward: 45 },
-            hard: { name: '困难', count: 100, reward: 100 }
-        };
+    /* 答题 */
+    $('#quiz-exit').addEventListener('click', function () {
+      confirmModal('确定要退出吗？', '这一局的进度不会保存哦。', '退出', function () {
+        state.game = null;
+        showScreen('home');
+      });
+    });
+    $$('#keypad .key').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.key;
+        if (k === 'del') backspace();
+        else if (k === 'ok') submitAnswer();
+        else typeDigit(k);
+      });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (!$('#scr-quiz').classList.contains('active')) return;
+      if ($('#modal-mask').classList.contains('show')) return;
+      if (ev.key >= '0' && ev.key <= '9') { typeDigit(ev.key); ev.preventDefault(); }
+      else if (ev.key === 'Backspace') { backspace(); ev.preventDefault(); }
+      else if (ev.key === 'Enter') { submitAnswer(); ev.preventDefault(); }
+    });
 
-        function startGame(diff) {
-            currentGame.difficulty = diff;
-            currentGame.totalQ = configMap[diff].count;
-            currentGame.rewardCoins = configMap[diff].reward;
-            currentGame.currentIndex = 0;
-            currentGame.correctCount = 0;
+    /* 结算 */
+    $('#btn-res-retry').addEventListener('click', function () {
+      var s = state.lastSummary;
+      if (!s) { showScreen('home'); return; }
+      if (s.mode === 'level') startLevel(s.level);
+      else startDaily();
+    });
+    $('#btn-res-next').addEventListener('click', function () {
+      var s = state.lastSummary;
+      if (!s) return;
+      if (s.level < CONFIG.LEVEL_COUNT) startLevel(s.level + 1);
+    });
+    $('#btn-res-home').addEventListener('click', function () {
+      renderHome();
+      showScreen('home');
+    });
 
-            showScreen('screen-game');
-            nextQuestion();
-        }
+    /* 商店 */
+    $('#btn-shop-back').addEventListener('click', function () { renderHome(); showScreen('home'); });
 
-        function quitGame() {
-            if (confirm("确定要中途退出吗？当前的进度将不会保存哦！")) {
-                goHome();
-            }
-        }
+    /* 家长中心 */
+    $('#btn-parent-logout').addEventListener('click', doLogout);
+    $$('#parent-tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.parentTab = b.dataset.tab;
+        $$('#parent-tabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $$('.parent-panel').forEach(function (p) { p.classList.remove('active'); });
+        var panel = $('#panel-' + b.dataset.tab);
+        if (panel) panel.classList.add('active');
+      });
+    });
+    $('#btn-add-reward').addEventListener('click', function () { openRewardModal(null); });
+    $('#btn-reset-progress').addEventListener('click', function () {
+      var student = parentStudent();
+      if (!student) return;
+      confirmModal('重置「' + student.nickname + '」的进度？',
+        '金币、关卡进度、星星和兑换记录都会清空，账号和奖励清单会保留。', '确认重置', function () {
+          CK.Progress.reset(state.store, student.id);
+          toast('已重置该学生的进度');
+          renderParent();
+        });
+    });
+    $('#modal-mask').addEventListener('click', function (ev) {
+      if (ev.target === $('#modal-mask')) closeModal();
+    });
+  }
 
-        // 随机生成100以内的正整数算术题
-        function generateQuestion(difficulty) {
-            const multiProb = { easy: 0.1, medium: 0.3, hard: 0.6 };
-            const isMulti = Math.random() < multiProb[difficulty];
+  /* ------------------------------------------------------------ 启动 */
+  function boot() {
+    initFx();
+    state.storage = safeStorage();
+    state.store = new CK.Store(state.storage);
+    bindEvents();
+    setAuthMode('login');
+    var user = state.store.getSession();
+    if (user) {
+      afterLogin(user);
+    } else {
+      showScreen('login');
+    }
+    $('#btn-sound').textContent = '🔊';
+  }
 
-            let weights = difficulty === 'easy' ? [40, 40, 10, 10] :
-                          difficulty === 'medium' ? [25, 25, 25, 25] : [10, 10, 40, 40];
-            const ops= ['+', '-', '*', '/'];
-
-            while (true) {
-                let expr = "";
-                if (!isMulti) {
-                    let op = weightedRandom(ops, weights);
-                    if (op === '+') {
-                        let a = Math.floor(Math.random() * 98) + 1;
-                        let b = Math.floor(Math.random() * (100 - a)) + 1;
-                        expr = `${a} + ${b}`;
-                    } else if (op === '-') {
-                        let a = Math.floor(Math.random() * 99) + 2;
-                        let b = Math.floor(Math.random() * (a - 1)) + 1;
-                        expr = `${a} - ${b}`;
-                    } else if (op === '*') {
-                        let a = Math.floor(Math.random() * 50) + 1;
-                        let maxB = Math.floor(100 / a);
-                        if (maxB < 1) continue;
-                        let b = Math.floor(Math.random() * maxB) + 1;
-                        expr = `${a} * ${b}`;
-                    } else if (op === '/') {
-                        let b = Math.floor(Math.random() * 50) + 1;
-                        let maxFactor = Math.floor(100 / b);
-                        if (maxFactor < 1) continue;
-                        let factor = Math.floor(Math.random() * maxFactor) + 1;
-                        let a = b * factor;
-                        expr = `${a} / ${b}`;
-                    }
-                } else {
-                    let op1 = weightedRandom(ops, weights);
-                    let op2 = weightedRandom(ops, weights);
-                    let a = Math.floor(Math.random() * 40) + 1;
-                    let b = Math.floor(Math.random() * 40) + 1;
-                    let c = Math.floor(Math.random() * 40) + 1;
-                    expr = `${a} ${op1} ${b} ${op2} ${c}`;
-                }
-
-                try {
-                    let val = eval(expr);
-                    if (Number.isInteger(val) && val >= 1 && val <= 100) {
-                        let displayExpr = expr.replace(/\*/g, '×').replace(/\//g, '÷');
-                        return { expr: displayExpr, ans: val };
-                    }
-                } catch (e) {
-                    continue;
-                }
-            }
-        }
-
-        function weightedRandom(items, weights) {
-            let totalWeight = weights.reduce((a, b) => a + b, 0);
-            let randomNum = Math.random() * totalWeight;
-            for (let i = 0; i < items.length; i++) {
-                if (randomNum < weights[i]) return items[i];
-                randomNum -= weights[i];
-            }
-            return items[0];
-        }
-
-        function nextQuestion() {
-            if (currentGame.currentIndex >= currentGame.totalQ) {
-                endGame();
-                return;
-            }
-
-            currentGame.currentIndex++;
-            let qData = generateQuestion(currentGame.difficulty);
-            currentGame.currentAns = qData.ans;
-            currentGame.currentExprStr = qData.expr;
-
-            // 更新UI
-            document.getElementById('game-progress-text').innerText = `第 ${currentGame.currentIndex} / ${currentGame.totalQ} 题`;
-            document.getElementById('q-expression').innerText = `${qData.expr} = ?`;
-            document.getElementById('game-correct-count').innerText = currentGame.correctCount;
-            
-            let percent = ((currentGame.currentIndex - 1) / currentGame.totalQ) * 100;
-            document.getElementById('progress-bar').style.width = `${percent}%`;
-
-            let inputEl = document.getElementById('user-answer');
-            inputEl.value = '';
-            document.getElementById('feedback-msg').innerText = '';
-            inputEl.focus();
-        }
-
-        function submitAnswer() {
-            let inputEl = document.getElementById('user-answer');
-            let val = parseInt(inputEl.value.trim());
-            let feedback = document.getElementById('feedback-msg');
-
-            if (isNaN(val)) {
-                feedback.style.color = '#ef4444';
-                feedback.innerText = "⚠️ 请先输入有效的数字答案！";
-                return;
-            }
-
-            if (val === currentGame.currentAns) {
-                feedback.style.color = '#10b981';
-                feedback.innerText = "✅ 太棒啦，答对了！";
-                currentGame.correctCount++;
-            } else {
-                feedback.style.color = '#ef4444';
-                feedback.innerText = `❌ 答错啦，正确答案是 ${currentGame.currentAns}`;
-            }
-
-            document.getElementById('game-correct-count').innerText = currentGame.correctCount;
-            inputEl.disabled = true;
-
-            setTimeout(() => {
-                inputEl.disabled = false;
-                nextQuestion();
-            }, 800);
-        }
-
-        function endGame() {
-            showScreen('screen-result');
-            let total = currentGame.totalQ;
-            let correct = currentGame.correctCount;
-            let accuracy = (correct / total) * 100;
-
-            document.getElementById('res-total').innerText = total;
-            document.getElementById('res-correct').innerText = correct;
-            document.getElementById('res-rate').innerText = accuracy.toFixed(1) + '%';
-
-            let today = new Date().toDateString();
-            let rewardBlock = document.getElementById('res-reward');
-            let noteBlock = document.getElementById('res-note');
-
-            if (accuracy >= 90.0) {
-                document.getElementById('result-emoji').innerText = "🏆";
-                document.getElementById('result-title').innerText = "恭喜闯关成功！";
-                
-                // 检查每日奖励
-                if (userData.lastRewardDate === today) {
-                    rewardBlock.innerText = `+0 🪙 (今日已领)`;
-                    noteBlock.innerText = "提示：今天已经领取过金币奖励啦，明天再来哦！";
-                } else {
-                    let reward = currentGame.rewardCoins;
-                    userData.coins += reward;
-                    userData.lastRewardDate = today;
-                    saveUserData();
-                    rewardBlock.innerText = `+${reward} 🪙`;
-                    noteBlock.innerText = "🎉 成功获得今日通关金币奖励！";
-
-                    // 触发漂亮的五彩纸屑庆祝特效
-                    confetti({
-                        particleCount: 100,
-                        spread: 70,
-                        origin: { y: 0.6 }
-                    });
-                }
-            } else {
-                document.getElementById('result-emoji').innerText = "💪";
-                document.getElementById('result-title').innerText = "再接再厉哦！";
-                rewardBlock.innerText = `+0 🪙`;
-                noteBlock.innerText = "提示：正确率达到 90% 以上才能过关并获得金币奖励哦！";
-            }
-        }
-
-        function buyVoucher() {
-            if (userData.coins >= 100) {
-                userData.coins -= 100;
-                userData.vouchers += 1;
-                saveUserData();
-                alert("🎉 兑换成功！成功获得 1 张 1元人民币兑换券！快去告诉爸爸妈妈吧！");
-            } else {
-                alert("❌ 金币不足 100，快去挑战关卡赚取金币吧！");
-            }
-        }
-    </script>
+  var booted = false;
+  function bootOnce() {
+    if (booted) return;
+    booted = true;
+    boot();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootOnce);
+  } else {
+    bootOnce();
+  }
+})();
+</script>
 </body>
 </html>
